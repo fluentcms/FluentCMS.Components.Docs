@@ -1,0 +1,40 @@
+@using FluentCMS.Components
+
+<div class="fl-stack">
+    @if (RendererInfo.IsInteractive)
+    {
+        <div class="fl-cluster">
+            <FlButton OnClick="SimulateSave" aria-controls="alert-save-status">Simulate a save</FlButton>
+            <FlButton OnClick="SimulateFailure" aria-controls="alert-save-error">Simulate a failure</FlButton>
+        </div>
+        @if (_saves == 0 && _failures == 0)
+        {
+            <p>No save or failure has been simulated yet.</p>
+        }
+    }
+    else
+    {
+        <p>Use an interactive Server or WebAssembly render mode to simulate a save or a failure. No result is shown in static rendering.</p>
+    }
+    <FlAlert id="alert-save-status" class="@(_saves == 0 ? "fl-visually-hidden" : null)" Tone="FlBadgeTone.Success"
+             NoIcon="@(_saves == 0)" Title="@(_saves == 0 ? null : "Last successful save")">
+        @if (_saves > 0)
+        {
+            <text>Simulated save @_saves succeeded. No files were written.</text>
+        }
+    </FlAlert>
+    <FlAlert id="alert-save-error" class="@(_failures == 0 ? "fl-visually-hidden" : null)" Tone="FlBadgeTone.Danger"
+             Assertive NoIcon="@(_failures == 0)" Title="@(_failures == 0 ? null : "Last save error")">
+        @if (_failures > 0)
+        {
+            <text>Simulated failure @_failures: the proof could not be saved. Your draft is unchanged.</text>
+        }
+    </FlAlert>
+</div>
+
+@code {
+    private int _saves;
+    private int _failures;
+    private void SimulateSave() => _saves++;
+    private void SimulateFailure() => _failures++;
+}

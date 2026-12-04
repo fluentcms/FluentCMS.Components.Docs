@@ -1,0 +1,9 @@
+@using FluentCMS.Components
+
+<FlTag Text="Oral history" />
+<FlTag Text="Historia oral" Icon="FlIcons.Tag" AdditionalAttributes="Spanish" />
+
+@code {
+    private static readonly IReadOnlyDictionary<string, object> Spanish =
+        new Dictionary<string, object> { ["lang"] = "es" };
+}

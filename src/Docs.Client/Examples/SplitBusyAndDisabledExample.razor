@@ -1,0 +1,44 @@
+@using FluentCMS.Components
+
+<div class="fl-cluster">
+    <FlSplitButton id="split-export" Icon="FlIcons.Download" ToggleLabel="Other export options" Busy="_preparing"
+                   Disabled="@(!RendererInfo.IsInteractive)" OnClick="PrepareAsync">
+        <ChildContent>Prepare export</ChildContent>
+        <Menu>
+            <FlMenuItem Disabled="@(!RendererInfo.IsInteractive || _preparing)" OnClick='@(() => _format = "Summary only")'>Use summary format</FlMenuItem>
+            <FlMenuItem Disabled="@(!RendererInfo.IsInteractive || _preparing)" OnClick='@(() => _format = "Full report")'>Use full report</FlMenuItem>
+        </Menu>
+    </FlSplitButton>
+    <FlSplitButton id="split-locked-export" ToggleLabel="Locked report options" Disabled>
+        <ChildContent>Export locked report</ChildContent>
+        <Menu><FlMenuItem Disabled>Prepare locked summary</FlMenuItem></Menu>
+    </FlSplitButton>
+</div>
+<p>Selected format: @_format</p>
+<p role="status">@(_preparing ? "Preparing export…" : $"Prepared locally: {_count}")</p>
+@if (_last is not null)
+{
+    <p>Last preview: @_last</p>
+}
+@if (!RendererInfo.IsInteractive)
+{
+    <p>Selecting a format and preparing an export need interactive Server or WebAssembly; no export runs on a static page.</p>
+}
+
+@code {
+    private bool _preparing;
+    private int _count;
+    private string _format = "Full report";
+    private string? _last;
+
+    private async Task PrepareAsync()
+    {
+        if (_preparing) return;
+        var format = _format;
+        _preparing = true;
+        await Task.Delay(1500);
+        _last = format;
+        _count++;
+        _preparing = false;
+    }
+}

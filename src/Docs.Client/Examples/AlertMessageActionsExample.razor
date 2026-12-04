@@ -1,0 +1,16 @@
+@using FluentCMS.Components
+@inject NavigationManager Navigation
+
+<div class="fl-stack">
+    <FlAlert Title="The cover needs a credit" Tone="FlBadgeTone.Warning" Icon="FlIcons.FileText" AdditionalAttributes="NoticeAttributes">
+        <ChildContent>The photographer’s name is missing from the cover proof.</ChildContent>
+        <Actions><FlButton Size="FlSize.Small" Href="@FormatHref">See credit format</FlButton></Actions>
+    </FlAlert>
+    <p id="alert-credit-format" tabindex="-1"><strong>Credit format:</strong> Write “Photo by” followed by the photographer’s full name.</p>
+</div>
+
+@code {
+    private static readonly IReadOnlyDictionary<string, object> NoticeAttributes =
+        new Dictionary<string, object> { ["id"] = "alert-cover-credit" };
+    private string FormatHref => new UriBuilder(Navigation.Uri) { Fragment = "alert-credit-format" }.Uri.AbsoluteUri;
+}

@@ -1,0 +1,21 @@
+@using FluentCMS.Components
+@inject NavigationManager Navigation
+
+<div class="fl-stack">
+    <div class="fl-cluster">
+        <FlButton id="button-count-click" Icon="FlIcons.Plus" OnClick="CountClick">Count a click</FlButton>
+        <output for="button-count-click">Clicks: @_count</output>
+    </div>
+    <div class="fl-cluster">
+        <FlButton Href="@DetailsHref">Go to details</FlButton>
+        <FlButton Href="@DetailsHref" Busy>Busy link</FlButton>
+        <FlButton Href="@DetailsHref" Disabled>Disabled link</FlButton>
+    </div>
+    <p id="button-link-target" tabindex="-1">Details: the link brings you here without running a .NET callback.</p>
+</div>
+
+@code {
+    private int _count;
+    private string DetailsHref => new UriBuilder(Navigation.Uri) { Fragment = "button-link-target" }.Uri.AbsoluteUri;
+    private void CountClick() => _count++;
+}

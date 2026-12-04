@@ -1,0 +1,33 @@
+@using FluentCMS.Components
+
+<p id="button-files-help">Open the list of files attached to this draft.</p>
+<div class="fl-cluster">
+    <FlButton AdditionalAttributes="OpenFilesAttributes">
+        <ChildContent>Attachments <FlBadge Square>@FileNames.Length</FlBadge></ChildContent>
+    </FlButton>
+    <FlButton IconOnly Icon="FlIcons.FileText" Label="Show attached files" AdditionalAttributes="OpenFilesAttributes" />
+</div>
+
+<FlPopover id="button-attached-files" Title="Attached files">
+    <ChildContent>
+        <ul>
+            @foreach (var name in FileNames)
+            {
+                <li>@name</li>
+            }
+        </ul>
+    </ChildContent>
+    <Footer>
+        <FlButton popovertarget="button-attached-files" popovertargetaction="hide">Close attached files</FlButton>
+    </Footer>
+</FlPopover>
+
+@code {
+    private static readonly string[] FileNames = ["Outline.pdf", "Review notes.txt"];
+    private static readonly IReadOnlyDictionary<string, object> OpenFilesAttributes = new Dictionary<string, object>
+    {
+        ["popovertarget"] = "button-attached-files",
+        ["aria-haspopup"] = "dialog",
+        ["aria-describedby"] = "button-files-help"
+    };
+}

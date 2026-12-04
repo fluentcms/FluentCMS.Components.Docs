@@ -1,0 +1,53 @@
+@using FluentCMS.Components
+@using System.Web
+@inject NavigationManager Navigation
+
+<FlButton command="show-modal" commandfor="sample-palette-fallback" aria-haspopup="dialog">Open topic search</FlButton>
+
+<FlCommandPalette id="sample-palette-fallback" Label="Topic search" InputLabel="Search topics"
+                  Shortcut="@null" Items="PaletteTopics" SearchAction="@SearchAction" SearchName="q">
+    <SearchFields>@AppearanceFields</SearchFields>
+</FlCommandPalette>
+
+<form role="search" aria-label="Topic search form" method="get" action="@SearchAction" class="fl-cluster">
+    <label for="sample-topic-input">Topic</label>
+    <input id="sample-topic-input" type="search" name="q" value="@Query" />
+    @AppearanceFields
+    <FlButton Type="FlButtonType.Submit" Icon="FlIcons.Search">Search topics</FlButton>
+</form>
+
+@if (Query is not null)
+{
+    var matches = Topics.Where(t => t.Contains(Query.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+    <section aria-labelledby="sample-topic-results">
+        <h3 id="sample-topic-results">Matching topics</h3>
+        @if (matches.Length == 0)
+        {
+            <p>No matching topics.</p>
+        }
+        else
+        {
+            <ul>@foreach (var topic in matches) { <li>@topic</li> }</ul>
+        }
+    </section>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")] private string? Query { get; set; }
+    private static readonly string[] Topics = ["Button", "Dialog", "Forms"];
+
+    private string SearchAction => new Uri(Navigation.Uri).AbsolutePath + "#sample-topic-results";
+
+    private IReadOnlyList<FlCommandPaletteItem> PaletteTopics => Topics.Select(topic => new FlCommandPaletteItem(topic, topic)
+    {
+        Href = new UriBuilder(Navigation.GetUriWithQueryParameter("q", topic)) { Fragment = "sample-topic-results" }.Uri.AbsoluteUri
+    }).ToArray();
+
+    private RenderFragment AppearanceFields => @<text>
+        @{ var settings = HttpUtility.ParseQueryString(new Uri(Navigation.Uri).Query); }
+        @foreach (var key in settings.AllKeys.Where(k => k is "theme" or "density" or "dir"))
+        {
+            <input type="hidden" name="@key" value="@settings[key]" />
+        }
+    </text>;
+}

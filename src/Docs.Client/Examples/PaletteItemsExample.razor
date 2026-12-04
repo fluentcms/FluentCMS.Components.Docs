@@ -1,0 +1,31 @@
+@using FluentCMS.Components
+@using System.Web
+@inject NavigationManager Navigation
+
+<FlButton command="show-modal" commandfor="sample-palette-items" aria-haspopup="dialog">Choose review status</FlButton>
+
+<FlCommandPalette id="sample-palette-items" Label="Review commands"
+                  InputLabel="@(RendererInfo.IsInteractive || AssignedRenderMode is not null ? "Search review commands" : "Search documentation pages")"
+                  Shortcut="@null" Items="Commands" OnRun="Run" SearchAction="find">
+    <SearchFields>
+        @{ var settings = HttpUtility.ParseQueryString(new Uri(Navigation.Uri).Query); }
+        @foreach (var key in settings.AllKeys.Where(k => k is "theme" or "density" or "dir"))
+        {
+            <input type="hidden" name="@key" value="@settings[key]" />
+        }
+    </SearchFields>
+</FlCommandPalette>
+
+<p role="status">Review status: @(_ready ? "Ready" : "Draft")</p>
+
+@code {
+    private static readonly FlCommandPaletteItem[] Commands =
+    [
+        new("ready", "Mark as ready") { Icon = FlIcons.Check },
+        new("draft", "Return to draft") { Icon = FlIcons.Pencil }
+    ];
+
+    private bool _ready;
+
+    private void Run(FlCommandPaletteItem command) => _ready = command.Id == "ready";
+}

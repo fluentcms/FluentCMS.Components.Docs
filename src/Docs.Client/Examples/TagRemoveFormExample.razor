@@ -1,0 +1,47 @@
+@using FluentCMS.Components
+@inject NavigationManager Navigation
+
+<div class="fl-stack">
+    <form method="get" action="@FormAction" id="tag-form-topics" tabindex="-1" aria-label="Edit draft topics">
+        @AppearanceFields
+        @foreach (var topic in Topics.Where(IsRemoved))
+        {
+            <input type="hidden" name="tag-removed" value="@topic" />
+        }
+        <p id="tag-series-topic">Editorial comes from the series and cannot be removed from this draft.</p>
+        <ul class="fl-tag-list" aria-label="Draft topics" aria-describedby="tag-series-topic">
+            @foreach (var topic in Topics.Where(topic => !IsRemoved(topic)))
+            {
+                <FlTag InList Text="@topic" Removable RemoveSubmit RemoveAttributes="@RemoveField(topic)"
+                       RemoveLabel="@($"Remove {topic} from draft topics")" />
+            }
+            <FlTag InList Text="Editorial" Removable RemoveSubmit Disabled />
+        </ul>
+    </form>
+    @if (Topics.Any(IsRemoved))
+    {
+        <form method="get" action="@FormAction" aria-label="Restore draft topics">
+            @AppearanceFields
+            <FlButton Type="FlButtonType.Submit" Size="FlSize.Small">Restore all topics</FlButton>
+        </form>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "tag-removed")] private string[]? Removed { get; set; }
+    [SupplyParameterFromQuery(Name = "theme")] private string? Theme { get; set; }
+    [SupplyParameterFromQuery(Name = "density")] private string? Density { get; set; }
+    [SupplyParameterFromQuery(Name = "dir")] private string? Direction { get; set; }
+
+    private static readonly string[] Topics = ["Design", "Research"];
+    private string FormAction => new Uri(Navigation.Uri).AbsolutePath + "#tag-form-topics";
+    private bool IsRemoved(string topic) => Removed?.Contains(topic) == true;
+    private static IReadOnlyDictionary<string, object> RemoveField(string topic) =>
+        new Dictionary<string, object> { ["name"] = "tag-removed", ["value"] = topic };
+
+    private RenderFragment AppearanceFields => @<text>
+        @if (Theme is "auto" or "light" or "dark") { <input type="hidden" name="theme" value="@Theme" /> }
+        @if (Density is "comfortable" or "compact") { <input type="hidden" name="density" value="@Density" /> }
+        @if (Direction is "ltr" or "rtl") { <input type="hidden" name="dir" value="@Direction" /> }
+    </text>;
+}

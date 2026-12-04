@@ -1,0 +1,17 @@
+@using FluentCMS.Components
+
+<FlCard Flush AdditionalAttributes="CardAttributes">
+    <FlTable TRow="Assignment" Label="Desk assignments" Rows="Assignments" RowId="@(row => row.Desk)" Columns="Columns" Flush />
+</FlCard>
+
+@code {
+    private sealed record Assignment(string Desk, string Reviewer);
+    private static readonly Assignment[] Assignments = [new("Art", "Ada"), new("Copy", "Jonas"), new("Web", "Priya")];
+    private static readonly FlColumn<Assignment>[] Columns =
+    [
+        new("desk", "Desk", row => @<span>@row.Desk</span>) { RowHeader = true },
+        new("reviewer", "Reviewer", row => @<span>@row.Reviewer</span>)
+    ];
+    private static readonly IReadOnlyDictionary<string, object> CardAttributes =
+        new Dictionary<string, object> { ["aria-label"] = "Editorial contacts" };
+}

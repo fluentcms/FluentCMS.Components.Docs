@@ -1,0 +1,13 @@
+@using FluentCMS.Components
+
+<div class="fl-cluster" role="group" aria-label="Text formatting">
+    <FlButton IconOnly Icon="FlIcons.Bold" Label="Bold" Variant="FlButtonVariant.Subtle"
+              Pressed="_bold" OnClick="@(() => _bold = !_bold)" />
+    <FlButton IconOnly Icon="FlIcons.Italic" Label="Italic" Variant="FlButtonVariant.Subtle"
+              Pressed="_italic" OnClick="@(() => _italic = !_italic)" />
+</div>
+
+@code {
+    private bool _bold = true;
+    private bool _italic;
+}

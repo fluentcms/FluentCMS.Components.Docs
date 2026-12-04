@@ -1,0 +1,49 @@
+@page "/find"
+@inject DocCatalog Catalog
+@inject SiteLocation Links
+
+<DocumentFrame Page="@(Catalog.Get("find")!)" Introduction="Search this edition by page title, component name or purpose." Sections="@_sections">
+    <DocSearch />
+    <section class="reading-measure" aria-labelledby="results">
+        <h2 id="results">@(_allPages ? "All pages" : "Search results") (@_matches.Count)</h2>
+        @if (_matches.Count == 0)
+        {
+            <FlEmptyState HeadingLevel="3" Icon="FlIcons.Search" Title="No matching pages"
+                          Text="@($"No page matches “{Links.Query}”. Try a shorter word, like “dialog” or “forms”.")">
+                <Actions><FlButton Href="@Links.Href("find")">Browse all pages</FlButton></Actions>
+            </FlEmptyState>
+        }
+        else
+        {
+            @if (!_allPages)
+            {
+                <p>Matches for <strong><bdi>@Links.Query</bdi></strong>. <a class="fl-link" href="@Links.Href("find")">Clear search</a></p>
+            }
+            @foreach (var group in _matches.GroupBy(page => page.Group))
+            {
+                <section aria-labelledby="@DocVisuals.GroupId(group.Key)">
+                    <h3 id="@DocVisuals.GroupId(group.Key)">@group.Key</h3>
+                    <ul>
+                        @foreach (var result in group)
+                        {
+                            <li><a class="fl-link" href="@Links.Href(result.Route)">@result.Title</a> — <bdi>@result.Summary</bdi></li>
+                        }
+                    </ul>
+                </section>
+            }
+        }
+    </section>
+</DocumentFrame>
+
+@code {
+    private IReadOnlyList<DocPage> _matches = [];
+    private IReadOnlyList<(string Id, string Title)> _sections = [];
+    private bool _allPages;
+
+    protected override void OnParametersSet()
+    {
+        _allPages = string.IsNullOrWhiteSpace(Links.Query);
+        _matches = Catalog.Search(Links.Query);
+        _sections = _matches.Select(page => page.Group).Distinct().Select(group => (DocVisuals.GroupId(group), group)).ToArray();
+    }
+}

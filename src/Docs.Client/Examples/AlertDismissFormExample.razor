@@ -1,0 +1,30 @@
+@using FluentCMS.Components
+@inject NavigationManager Navigation
+
+<form method="get" action="@FormAction" id="alert-form-notice" tabindex="-1" aria-label="Maintenance notice" class="fl-stack">
+    @if (Theme is "auto" or "light" or "dark") { <input type="hidden" name="theme" value="@Theme" /> }
+    @if (Density is "comfortable" or "compact") { <input type="hidden" name="density" value="@Density" /> }
+    @if (Direction is "ltr" or "rtl") { <input type="hidden" name="dir" value="@Direction" /> }
+    @if (Dismissed == "maintenance")
+    {
+        <p>The maintenance notice is hidden in this preview.</p>
+        <div><FlButton Type="FlButtonType.Submit" Size="FlSize.Small">Show notice again</FlButton></div>
+    }
+    else
+    {
+        <FlAlert Title="Scheduled maintenance" Tone="FlBadgeTone.Info" Announce="false" Dismissible DismissSubmit DismissAttributes="DismissField">
+            The archive is read-only on Sunday from 02:00 to 04:00 UTC.
+        </FlAlert>
+    }
+</form>
+
+@code {
+    [SupplyParameterFromQuery(Name = "alert-dismissed")] private string? Dismissed { get; set; }
+    [SupplyParameterFromQuery(Name = "theme")] private string? Theme { get; set; }
+    [SupplyParameterFromQuery(Name = "density")] private string? Density { get; set; }
+    [SupplyParameterFromQuery(Name = "dir")] private string? Direction { get; set; }
+
+    private string FormAction => new Uri(Navigation.Uri).AbsolutePath + "#alert-form-notice";
+    private static readonly IReadOnlyDictionary<string, object> DismissField =
+        new Dictionary<string, object> { ["name"] = "alert-dismissed", ["value"] = "maintenance" };
+}

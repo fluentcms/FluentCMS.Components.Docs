@@ -1,0 +1,45 @@
+@using FluentCMS.Components
+@using System.Web
+@inject NavigationManager Navigation
+
+<FlButton IconEnd="FlIcons.ChevronDown" popovertarget="menu-draft-view" aria-haspopup="menu">View options</FlButton>
+<FlMenu id="menu-draft-view" Label="View options">
+    <FlMenuGroup Label="Columns">
+        <FlMenuItem Checked="_showOwner" CheckedChanged="@(shown => _showOwner = shown)"
+                    Href='@Fallback("menu-owner", _showOwner ? "hidden" : "shown")'>Show owner</FlMenuItem>
+    </FlMenuGroup>
+    <FlMenuSeparator />
+    <FlMenuGroup Label="Sort order" Value="@_order" ValueChanged="@(value => _order = value)" AdditionalAttributes="OrderHint">
+        <ChildContent>
+            <FlMenuItem Choice="title" Href='@Fallback("menu-order", "title")'>Title</FlMenuItem>
+            <FlMenuItem Choice="updated" Href='@Fallback("menu-order", "updated")'>Last updated</FlMenuItem>
+        </ChildContent>
+    </FlMenuGroup>
+</FlMenu>
+<p id="menu-order-help">Sort by title or put the most recently updated draft first.</p>
+<p id="menu-view-result" role="status">Owner: @(_showOwner ? "shown" : "hidden") · Sort: @(_order == "updated" ? "Last updated" : "Title")</p>
+<ul aria-label="Drafts">
+    @foreach (var draft in OrderedDrafts)
+    {
+        <li>@draft.Title@(_showOwner ? $" — {draft.Owner}" : "")</li>
+    }
+</ul>
+
+@code {
+    private static readonly (string Title, string Owner, int Revision)[] Drafts = [("Agenda", "Sam", 1), ("Release notes", "Lee", 2)];
+    private static readonly IReadOnlyDictionary<string, object> OrderHint = new Dictionary<string, object> { ["aria-describedby"] = "menu-order-help" };
+    private bool _showOwner;
+    private string? _order;
+    private IEnumerable<(string Title, string Owner, int Revision)> OrderedDrafts =>
+        _order == "updated" ? Drafts.OrderByDescending(row => row.Revision) : Drafts.OrderBy(row => row.Title);
+
+    protected override void OnInitialized()
+    {
+        var query = HttpUtility.ParseQueryString(new Uri(Navigation.Uri).Query);
+        _showOwner = query["menu-owner"] != "hidden";
+        _order = query["menu-order"] == "updated" ? "updated" : "title";
+    }
+
+    private string? Fallback(string name, string value) => RendererInfo.IsInteractive ? null :
+        new UriBuilder(Navigation.GetUriWithQueryParameter(name, value)) { Fragment = "menu-view-result" }.Uri.AbsoluteUri;
+}

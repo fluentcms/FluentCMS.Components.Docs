@@ -1,0 +1,20 @@
+@using FluentCMS.Components
+
+<FlButton Variant="FlButtonVariant.Primary" command="show-modal" commandfor="review-changes">Open example</FlButton>
+
+<FlDialog id="review-changes" Title="Review changes" Size="FlSize.Small"
+          Description="Read the changes, then close this review. Nothing is saved."
+          @bind-Open="_open" OnClose="CountClose">
+    <Footer>
+        <FlButton autofocus command="close" commandfor="review-changes">Done</FlButton>
+    </Footer>
+</FlDialog>
+
+<p role="status">Close callbacks: @_closeCallbacks</p>
+
+@code {
+    private bool _open;
+    private int _closeCallbacks;
+
+    private void CountClose() => _closeCallbacks++;
+}

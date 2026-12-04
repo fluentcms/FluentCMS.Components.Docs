@@ -1,0 +1,13 @@
+@using FluentCMS.Components
+
+<ul class="fl-tag-list" aria-label="Article topics">
+    @foreach (var topic in Topics)
+    {
+        <FlTag InList Text="@topic" />
+    }
+</ul>
+
+@code {
+    private static readonly string[] Topics =
+        ["City planning", "Public transport", "Housing", "Street design", "Community gardens", "Waterfront access"];
+}

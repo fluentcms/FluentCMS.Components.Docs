@@ -1,0 +1,61 @@
+<section id="@Sample.Id" data-example="@Sample.Id" aria-labelledby="@HeadingId">
+    <h2 id="@HeadingId">@Sample.Title</h2>
+    <p dir="auto">@Sample.Description</p>
+    <FlCard aria-label="@($"{Sample.Title} example")">
+        <ChildContent>
+            @if (Sample.InRow)
+            {
+                <div class="fl-cluster" role="group" aria-label="@Sample.Title" data-preview><DynamicComponent Type="Sample.ComponentType" /></div>
+            }
+            else
+            {
+                <div data-preview><DynamicComponent Type="Sample.ComponentType" /></div>
+            }
+        </ChildContent>
+        <Footer>
+            <div class="docs-example-source fl-stack fl-stack--gap-1" data-source id="@(PreviousId is null ? null : $"{ComponentSlug}-{PreviousId}-source")">
+                <div class="fl-cluster fl-cluster--between">
+                    <strong>Razor</strong>
+                    <docs-source-copy data-source-id="@SourceId">
+                        <span class="fl-cluster">
+                            <span role="status" data-copy-status></span>
+                            <FlButton Size="FlSize.Small" Variant="FlButtonVariant.Subtle" Icon="FlIcons.Copy" aria-label="@($"Copy {Sample.Title} code")">Copy</FlButton>
+                        </span>
+                    </docs-source-copy>
+                </div>
+                @if (_excerpt is null)
+                {
+                    @FullSource
+                }
+                else
+                {
+                    <pre class="source-text" dir="ltr" data-source-excerpt><code>@_excerpt</code></pre>
+                    <details>
+                        <summary><span>Expand code<span class="fl-visually-hidden"> for @Sample.Title</span></span><span>Collapse code<span class="fl-visually-hidden"> for @Sample.Title</span></span></summary>
+                        @FullSource
+                    </details>
+                }
+            </div>
+        </Footer>
+    </FlCard>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ComponentExample Sample { get; set; } = default!;
+    [Parameter, EditorRequired] public string ComponentSlug { get; set; } = "";
+    [Parameter] public string? PreviousId { get; set; }
+
+    private string? _excerpt;
+    private string SourceId => $"{ComponentSlug}-{Sample.Id}-source";
+    private string HeadingId => PreviousId ?? $"{Sample.Id}-heading";
+
+    private RenderFragment FullSource => @<pre class="source-text" dir="ltr"><code id="@SourceId" data-full-source>@Sample.Source</code></pre>;
+
+    protected override void OnParametersSet()
+    {
+        var source = Sample.Source.ReplaceLineEndings("\n");
+        var lines = (source.EndsWith('\n') ? source[..^1] : source).Split('\n');
+        _excerpt = lines.Length <= 8 ? null : string.Join("\n", lines.SkipWhile(line =>
+            string.IsNullOrWhiteSpace(line) || line.StartsWith("@using ") || line.StartsWith("@inject ")).Take(5));
+    }
+}

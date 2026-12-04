@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+.vs/
+.serena/
+.superpowers/
+TestResults/
+artifacts/

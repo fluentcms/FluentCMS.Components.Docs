@@ -1,0 +1,30 @@
+@using FluentCMS.Components
+@using System.Web
+@inject NavigationManager Navigation
+
+<form method="get" action="@FilterAction" aria-label="Draft filters">
+    @{ var query = HttpUtility.ParseQueryString(new Uri(Navigation.Uri).Query); }
+    @foreach (var key in query.AllKeys.Where(k => k is "theme" or "density" or "dir"))
+    {
+        <input type="hidden" name="@key" value="@query[key]" />
+    }
+    <FlButton IconEnd="FlIcons.ChevronDown" popovertarget="menu-draft-filters" aria-haspopup="menu">Browse drafts</FlButton>
+    <FlMenu id="menu-draft-filters" Label="Browse drafts">
+        <FlMenuItem Href="@GuideHref">Read the filter guide</FlMenuItem>
+        <FlMenuSeparator />
+        <FlMenuItem Type="FlButtonType.Submit" AdditionalAttributes="ReviewFilter">Show review drafts</FlMenuItem>
+        <FlMenuItem Type="FlButtonType.Submit" name="menu-filter" value="all">Show all drafts</FlMenuItem>
+    </FlMenu>
+</form>
+<p id="menu-filter-guide" tabindex="-1">The review filter lists only drafts waiting for an editor.</p>
+<p id="menu-filter-results" role="status">@(Filter == "review" ? "Review drafts: Outline." : "All drafts: Outline, Release notes.")</p>
+
+@code {
+    [SupplyParameterFromQuery(Name = "menu-filter")] private string? Filter { get; set; }
+    private string FilterAction => new Uri(Navigation.Uri).AbsolutePath + "#menu-filter-results";
+    private string GuideHref => new UriBuilder(Navigation.Uri) { Fragment = "menu-filter-guide" }.Uri.AbsoluteUri;
+    private static readonly IReadOnlyDictionary<string, object> ReviewFilter = new Dictionary<string, object>
+    {
+        ["name"] = "menu-filter", ["value"] = "review"
+    };
+}

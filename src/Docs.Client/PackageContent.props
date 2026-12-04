@@ -1,0 +1,14 @@
+<Project>
+  <ItemGroup>
+    <_SiteGuide Include="setting-up-a-host;theming;render-modes;forms" />
+    <_SiteComponent Include="dialog;button;app-shell;command-palette;icon;split-button;menu;avatar;badge;tag;card;alert" />
+    <EmbeddedResource Include="@(_SiteGuide->'$(PkgFluentCMS_Components)/docs/guides/%(Identity).md')"
+                      LogicalName="Docs.Content/guides/%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="@(_SiteComponent->'$(PkgFluentCMS_Components)/docs/components/%(Identity).md')"
+                      LogicalName="Docs.Content/components/%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="$(PkgFluentCMS_Components)/fluentcms.components.nuspec"
+                      LogicalName="Docs.Content/fluentcms.components.nuspec" WithCulture="false" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Examples/*Example.razor"
+                      LogicalName="Docs.Content/%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+</Project>

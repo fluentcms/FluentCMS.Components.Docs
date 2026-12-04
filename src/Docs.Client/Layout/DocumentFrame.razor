@@ -1,0 +1,80 @@
+@inject DocCatalog Catalog
+@inject SiteLocation Links
+
+<PageTitle>@(Page.Route.Length == 0 ? Page.Title : $"{Page.Title} | FluentCMS Components")</PageTitle>
+<HeadContent>
+    <link rel="alternate" type="text/markdown" href="@Catalog.MarkdownPath(Page)" />
+    <link rel="canonical" href="@Links.CanonicalUrl" />
+</HeadContent>
+
+<article class="fl-stack">
+    <header class="fl-page-header">
+        <div class="fl-page-header__main">
+            <div class="fl-page-header__heading"><h1 class="fl-page-header__title">@Page.Title</h1></div>
+            @if (Introduction is not null)
+            {
+                <p class="fl-page-header__subtitle" dir="auto">@Introduction</p>
+            }
+        </div>
+        <div class="fl-page-header__actions">
+            <a class="fl-link fl-link--standalone" href="@Catalog.MarkdownPath(Page)" type="text/markdown">View as Markdown</a>
+            @if (Catalog.SourceUrl(Page) is { } source)
+            {
+                <a class="fl-link fl-link--standalone" href="@source">Source on GitHub</a>
+            }
+        </div>
+    </header>
+    @if (Sections.Count > 0)
+    {
+        <FlDisclosure>
+            <Summary>On this page</Summary>
+            <ChildContent>
+                <nav aria-label="On this page">
+                    <ul>
+                        @foreach (var heading in Sections)
+                        {
+                            <li><a class="fl-link" href="@SectionHref(heading.Id)">@heading.Title</a></li>
+                        }
+                    </ul>
+                </nav>
+            </ChildContent>
+        </FlDisclosure>
+    }
+    @ChildContent
+    @if (_previous is not null || _next is not null)
+    {
+        <nav class="fl-cluster fl-cluster--between" aria-label="More in @Page.Group">
+            @if (_previous is not null)
+            {
+                <a class="fl-link fl-link--standalone" href="@Links.Href(_previous.Route)"><FlIcon Icon="FlIcons.ArrowLeft" Size="FlSize.Small" Directional />Previous: @_previous.Title</a>
+            }
+            @if (_next is not null)
+            {
+                <a class="fl-link fl-link--standalone" href="@Links.Href(_next.Route)"><span>Next: @_next.Title</span><FlIcon Icon="FlIcons.ArrowRight" Size="FlSize.Small" Directional /></a>
+            }
+        </nav>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public DocPage Page { get; set; } = default!;
+    [Parameter] public string? Introduction { get; set; }
+    [Parameter] public IReadOnlyList<(string Id, string Title)> Sections { get; set; } = [];
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private DocPage? _previous, _next;
+
+    protected override void OnParametersSet()
+    {
+        var group = Catalog.Pages.Where(other => other.Group == Page.Group).ToList();
+        var index = group.IndexOf(Page);
+        _previous = index > 0 ? group[index - 1] : null;
+        _next = index >= 0 && index + 1 < group.Count ? group[index + 1] : null;
+    }
+
+    private string SectionHref(string id)
+    {
+        var route = Page.Route == "find" && Links.Query.Length > 0 ? "find?q=" + Uri.EscapeDataString(Links.Query) : Page.Route;
+        return Links.Href(route + "#" + id);
+    }
+}

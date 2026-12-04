@@ -1,0 +1,85 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject DocCatalog Catalog
+@inject SiteLocation Links
+@inject NavigationManager Navigation
+
+<FlAppShell id="handbook" data-render-mode="@RendererInfo.Name" data-interactive="@(RendererInfo.IsInteractive ? "true" : "false")">
+    <Navigation>
+        <FlNavigation Label="Documentation" BrandHref="@Links.Href("")">
+            <Brand>
+                <FlIcon class="fl-navigation__logo" Icon="FlIcons.BookOpen" Size="FlSize.Large" />
+                <span class="fl-navigation__name">FluentCMS Components</span>
+            </Brand>
+            <ChildContent>
+                @foreach (var group in Catalog.Pages.GroupBy(page => page.Group))
+                {
+                    <FlNavigationSection id="@("nav-" + DocVisuals.GroupId(group.Key))" Title="@group.Key">
+                        @foreach (var page in group)
+                        {
+                            <FlNavigationLink @key="page.Route" Text="@(page.Route switch { "" => "Home", "find" => "Find a page", _ => page.Title })"
+                                              Href="@Links.Href(page.Route)" Icon="@DocVisuals.Icon(page.Route)" />
+                        }
+                    </FlNavigationSection>
+                }
+            </ChildContent>
+            <Footer>
+                <FlNavigationSection aria-label="Package links">
+                    <FlNavigationLink Text="NuGet package" Icon="FlIcons.Box" Href="@Catalog.PackageUrl" Match="FlNavigationMatch.None" />
+                    <FlNavigationLink Text="GitHub repository" Icon="FlIcons.Code" Href="@Catalog.RepositoryUrl" Match="FlNavigationMatch.None" />
+                </FlNavigationSection>
+            </Footer>
+        </FlNavigation>
+    </Navigation>
+    <HeaderCenter>
+        <DocSearch Header @key="PageKey" />
+    </HeaderCenter>
+    <HeaderEnd>
+        <a class="fl-link fl-link--standalone" href="@Catalog.PackageUrl" aria-label="@($"Package version {Catalog.Version}")"><bdi>@Catalog.Version</bdi></a>
+        <FlBadge>Preview</FlBadge>
+        <FlButton Size="FlSize.Small" Variant="FlButtonVariant.Subtle" Href="@Links.Href("find")">Find</FlButton>
+        <FlButton Size="FlSize.Small" Variant="FlButtonVariant.Subtle" Icon="FlIcons.Command" IconOnly Label="Command palette"
+                  command="show-modal" commandfor="docs-palette" aria-haspopup="dialog" aria-keyshortcuts="Control+K" title="Command palette (Ctrl+K)" />
+    </HeaderEnd>
+    <ChildContent>
+        <ReaderSettings @key="@("settings:" + Navigation.Uri)" />
+        <div class="fl-app-shell__page" @key="PageKey">@Body</div>
+        <footer class="fl-app-shell__page">
+            <hr class="fl-divider" />
+            <div class="fl-cluster">
+                <a class="fl-link fl-link--standalone" href="@LicenseUrl">MIT license</a>
+                <a class="fl-link fl-link--standalone" href="/llms.txt">llms.txt</a>
+            </div>
+            <p dir="auto">Supported browsers: the last two releases of Chrome, Edge, Firefox and Safari.</p>
+        </footer>
+        <FlCommandPalette id="docs-palette" Label="Command palette" InputLabel="Search documentation pages" Placeholder="Find a page…"
+                          EmptyHint="Try a component name or a guide topic." Shortcut="Control+K" Items="@Items(Catalog.Pages)"
+                          Search="SearchAsync" SearchAction="find">
+            <SearchFields>
+                @foreach (var entry in Links.Appearance)
+                {
+                    <input type="hidden" name="@entry.Key" value="@entry.Value" />
+                }
+            </SearchFields>
+        </FlCommandPalette>
+    </ChildContent>
+</FlAppShell>
+
+@code {
+    // The eight article addresses use one component type; a heading link should not recreate it.
+    private string PageKey => new Uri(Navigation.Uri).GetLeftPart(UriPartial.Query);
+    private string LicenseUrl => Catalog.RepositoryUrl.Replace("/tree/", "/blob/", StringComparison.Ordinal) + "/LICENSE";
+
+    private IReadOnlyList<FlCommandPaletteItem> Items(IEnumerable<DocPage> pages) => pages.Select(page =>
+        new FlCommandPaletteItem(page.Route.Length == 0 ? "home" : page.Route, page.Title)
+        {
+            Group = page.Group, Icon = DocVisuals.Icon(page.Route), Href = Links.Href(page.Route)
+        }).ToArray();
+
+    private ValueTask<IReadOnlyList<FlCommandPaletteItem>> SearchAsync(string query, CancellationToken cancellation) =>
+        ValueTask.FromResult(Items(Catalog.Search(query)));
+
+    protected override void OnInitialized() => Navigation.LocationChanged += LocationChanged;
+    private void LocationChanged(object? sender, LocationChangedEventArgs args) => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Navigation.LocationChanged -= LocationChanged;
+}

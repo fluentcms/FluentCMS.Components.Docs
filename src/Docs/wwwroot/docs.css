@@ -1,0 +1,87 @@
+.reading-measure,
+.reference-body > :not(.docs-table-scroll) {
+    max-inline-size: var(--fl-measure);
+    overflow-wrap: break-word;
+}
+
+.reference-body {
+    container: reference / inline-size;
+}
+
+.source-text,
+.reading-measure pre,
+.reference-body pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    direction: ltr;
+    text-align: start;
+}
+
+.source-text {
+    margin: 0;
+}
+
+.docs-table-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
+.docs-table-scroll table {
+    inline-size: 100%;
+    border-spacing: var(--fl-gap-s);
+}
+
+.docs-table-scroll :is(th, td) {
+    text-align: start;
+    vertical-align: top;
+}
+
+.docs-table-scroll code {
+    overflow-wrap: anywhere;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+.parameter-row > :last-child {
+    inline-size: 45%;
+    text-align: match-parent;
+    unicode-bidi: plaintext;
+}
+
+@container reference (inline-size < 40rem) {
+    .docs-table-scroll table:has(.parameter-row) {
+        table-layout: fixed;
+        border-spacing: 0;
+    }
+
+    .parameter-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(9.5ch, .8fr);
+        gap: var(--fl-gap-s);
+        padding-block: var(--fl-inset-s);
+        border-block-end: 1px solid var(--fl-color-border);
+    }
+
+    .parameter-row > :last-child {
+        grid-column: 1 / -1;
+        inline-size: auto;
+    }
+}
+
+.example-frame {
+    display: block;
+    inline-size: 100%;
+    block-size: min(24rem, 70dvh);
+    border: 0;
+}
+
+.docs-example-source {
+    inline-size: 100%;
+}
+
+.docs-example-source docs-source-copy:not(:defined),
+.docs-example-source:has(> details[open]) > [data-source-excerpt],
+.docs-example-source details:not([open]) > summary > span:last-child,
+.docs-example-source details[open] > summary > span:first-child {
+    display: none;
+}

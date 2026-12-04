@@ -1,0 +1,39 @@
+@using FluentCMS.Components
+@using System.Web
+@inject NavigationManager Navigation
+
+<FlButton command="show-modal" commandfor="sample-palette-search" aria-haspopup="dialog">Search articles</FlButton>
+
+<FlCommandPalette id="sample-palette-search" Label="Article search"
+                  InputLabel="@(RendererInfo.IsInteractive || AssignedRenderMode is not null ? "Search sample articles" : "Search documentation pages")"
+                  Shortcut="@null" Items="Articles" Search="SearchArticles" OnRun="SelectArticle" SearchAction="find">
+    <SearchFields>
+        @{ var settings = HttpUtility.ParseQueryString(new Uri(Navigation.Uri).Query); }
+        @foreach (var key in settings.AllKeys.Where(k => k is "theme" or "density" or "dir"))
+        {
+            <input type="hidden" name="@key" value="@settings[key]" />
+        }
+    </SearchFields>
+</FlCommandPalette>
+
+<p role="status">Selected article: @_selected</p>
+
+@code {
+    private static readonly FlCommandPaletteItem[] Articles =
+    [
+        new("release", "Release checklist") { Meta = "Publishing" },
+        new("notes", "Review notes") { Meta = "Editing" },
+        new("style", "Style guide") { Meta = "Writing" }
+    ];
+
+    private string _selected = "None";
+
+    private static ValueTask<IReadOnlyList<FlCommandPaletteItem>> SearchArticles(string query, CancellationToken cancellation)
+    {
+        cancellation.ThrowIfCancellationRequested();
+        return ValueTask.FromResult<IReadOnlyList<FlCommandPaletteItem>>([.. Articles.Where(article =>
+            article.Label.Contains(query, StringComparison.OrdinalIgnoreCase) || article.Meta?.Contains(query, StringComparison.OrdinalIgnoreCase) == true)]);
+    }
+
+    private void SelectArticle(FlCommandPaletteItem article) => _selected = article.Label;
+}

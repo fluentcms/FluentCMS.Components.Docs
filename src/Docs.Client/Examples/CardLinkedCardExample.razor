@@ -1,0 +1,19 @@
+@using FluentCMS.Components
+@inject NavigationManager Navigation
+
+<div class="fl-stack">
+    <FlCard Href="@ChecklistHref">
+        <span class="fl-cluster"><FlIcon Icon="FlIcons.FileText" /><strong>Photo credit checklist</strong></span>
+    </FlCard>
+    <div>
+        <h3 id="card-photo-checklist" tabindex="-1">Photo credit checklist</h3>
+        <ol>
+            <li>Confirm the photographer’s name and spelling.</li>
+            <li>Include the agency if the credit agreement requires it.</li>
+        </ol>
+    </div>
+</div>
+
+@code {
+    private string ChecklistHref => new UriBuilder(Navigation.Uri) { Fragment = "card-photo-checklist" }.Uri.AbsoluteUri;
+}

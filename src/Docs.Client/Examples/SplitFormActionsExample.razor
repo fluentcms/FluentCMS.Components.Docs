@@ -1,0 +1,34 @@
+@using FluentCMS.Components
+@using System.Web
+@inject NavigationManager Navigation
+
+<form method="get" action="@ReportAction" aria-label="Report preview">
+    @{ var query = HttpUtility.ParseQueryString(new Uri(Navigation.Uri).Query); }
+    @foreach (var key in query.AllKeys.Where(k => k is "theme" or "density" or "dir"))
+    {
+        <input type="hidden" name="@key" value="@query[key]" />
+    }
+    <FlSplitButton id="split-report-picker" Type="FlButtonType.Submit" ActionAttributes="SummaryFields" ToggleLabel="Other report formats">
+        <ChildContent>Preview summary</ChildContent>
+        <Menu>
+            <FlMenuItem Type="FlButtonType.Submit" name="split-report" value="details">Preview details</FlMenuItem>
+        </Menu>
+    </FlSplitButton>
+</form>
+<p id="split-report-result" role="status">@ReportText</p>
+
+@code {
+    private static readonly IReadOnlyDictionary<string, object> SummaryFields = new Dictionary<string, object>
+    {
+        ["name"] = "split-report", ["value"] = "summary"
+    };
+
+    [SupplyParameterFromQuery(Name = "split-report")] private string? Format { get; set; }
+    private string ReportAction => new Uri(Navigation.Uri).AbsolutePath + "#split-report-result";
+    private string ReportText => Format switch
+    {
+        "summary" => "Summary: 3 drafts.",
+        "details" => "Details: 2 in review, 1 ready.",
+        _ => "Choose a report format."
+    };
+}

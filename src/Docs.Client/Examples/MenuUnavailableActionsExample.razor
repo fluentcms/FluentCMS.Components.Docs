@@ -1,0 +1,21 @@
+@using FluentCMS.Components
+
+<FlButton IconEnd="FlIcons.ChevronDown" popovertarget="menu-local-actions" aria-haspopup="menu">Local draft actions</FlButton>
+<FlMenu id="menu-local-actions" Label="Local draft actions">
+    <FlMenuItem command="show-modal" commandfor="menu-local-inspect">Inspect draft</FlMenuItem>
+    <FlMenuItem Busy>Export pending</FlMenuItem>
+    <FlMenuItem Disabled>Move locked draft</FlMenuItem>
+    <FlMenuSeparator />
+    <FlMenuItem Icon="FlIcons.Trash2" Danger Disabled="@(!RendererInfo.IsInteractive || _draft is null)" OnClick="Discard">Discard local draft</FlMenuItem>
+</FlMenu>
+<FlDialog id="menu-local-inspect" Title="Draft information" Description="@($"Local draft: {_draft ?? "Discarded"}")" />
+<p role="status">Local draft: @(_draft ?? "Discarded")</p>
+@if (!RendererInfo.IsInteractive)
+{
+    <p>Inspect works without script. Discard needs interactive Server or WebAssembly and changes only this example.</p>
+}
+
+@code {
+    private string? _draft = "Release notes";
+    private void Discard() => _draft = null;
+}

@@ -1,0 +1,31 @@
+@using FluentCMS.Components
+@using System.Web
+@inject NavigationManager Navigation
+
+<form method="get" action="@FormAction" aria-label="Draft example" class="fl-stack">
+    <label for="button-draft-title">Draft title</label>
+    <input id="button-draft-title" name="button-title" value="First draft" />
+    @{ var settings = HttpUtility.ParseQueryString(new Uri(Navigation.Uri).Query); }
+    @foreach (var key in settings.AllKeys.Where(k => k is "theme" or "density" or "dir"))
+    {
+        <input type="hidden" name="@key" value="@settings[key]" />
+    }
+    <div class="fl-cluster">
+        <FlButton Type="FlButtonType.Submit" Variant="FlButtonVariant.Primary" name="button-result" value="submitted">Submit example</FlButton>
+        <FlButton Type="FlButtonType.Reset">Reset example</FlButton>
+        <FlButton Type="FlButtonType.Submit" Busy>Busy submit</FlButton>
+        <FlButton Type="FlButtonType.Submit" Disabled>Disabled submit</FlButton>
+        <FlButton Type="FlButtonType.Reset" Busy>Busy reset</FlButton>
+    </div>
+</form>
+
+@if (Result == "submitted")
+{
+    <p id="button-submit-result" role="status">Submitted title: @SubmittedTitle</p>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "button-result")] private string? Result { get; set; }
+    [SupplyParameterFromQuery(Name = "button-title")] private string? SubmittedTitle { get; set; }
+    private string FormAction => new Uri(Navigation.Uri).AbsolutePath + "#button-submit-result";
+}

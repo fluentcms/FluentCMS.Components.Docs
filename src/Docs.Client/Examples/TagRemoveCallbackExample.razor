@@ -1,0 +1,68 @@
+@using FluentCMS.Components
+
+<div class="fl-stack">
+    <ul class="fl-tag-list" aria-label="Recipients">
+        @foreach (var recipient in _recipients)
+        {
+            @if (RendererInfo.IsInteractive)
+            {
+                <FlTag @key="recipient" @ref="_tags[recipient]" InList Text="@recipient" Removable
+                       OnRemove="@(() => Remove(recipient))" />
+            }
+            else
+            {
+                <FlTag InList Text="@recipient" />
+            }
+        }
+    </ul>
+    @if (!RendererInfo.IsInteractive)
+    {
+        <p>The recipients are read-only in static rendering. Use an interactive Server or WebAssembly render mode for remove callbacks, or a form for removal without script.</p>
+    }
+    else
+    {
+        <p role="status">@_status</p>
+        @if (_recipients.Count < Initial.Length)
+        {
+            <div><FlButton @ref="_restore" Size="FlSize.Small" OnClick="Restore">Restore recipients</FlButton></div>
+        }
+    }
+</div>
+
+@code {
+    private static readonly string[] Initial = ["Ada", "Jonas", "Priya"];
+    private readonly List<string> _recipients = [.. Initial];
+    private readonly Dictionary<string, FlTag> _tags = [];
+    private FlButton _restore = default!;
+    private string _status = "";
+    private string? _focusRecipient;
+    private bool _moveFocus;
+
+    private void Remove(string recipient)
+    {
+        var index = _recipients.IndexOf(recipient);
+        if (index < 0) return;
+        _recipients.RemoveAt(index);
+        _tags.Remove(recipient);
+        _status = $"{recipient} removed. Recipients remaining: {_recipients.Count}.";
+        _focusRecipient = _recipients.Count == 0 ? null : _recipients[Math.Min(index, _recipients.Count - 1)];
+        _moveFocus = true;
+    }
+
+    private void Restore()
+    {
+        _recipients.Clear();
+        _recipients.AddRange(Initial);
+        _status = "All three recipients restored.";
+        _focusRecipient = Initial[0];
+        _moveFocus = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_moveFocus) return;
+        _moveFocus = false;
+        if (_focusRecipient is null) await _restore.FocusAsync();
+        else await _tags[_focusRecipient].FocusRemoveAsync();
+    }
+}

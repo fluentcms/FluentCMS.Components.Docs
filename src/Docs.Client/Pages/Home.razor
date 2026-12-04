@@ -1,0 +1,60 @@
+@page "/"
+@inject DocCatalog Catalog
+@inject SiteLocation Links
+
+<DocumentFrame Page="@HomePage" Introduction="@HomePage.Summary" Sections="@Sections">
+    <section class="reading-measure" aria-labelledby="install">
+        <h2 id="install">Install the package</h2>
+        <p dir="auto">Use the library in a .NET 10 Blazor application, with or without FluentCMS. Add this version to the project that renders your components.</p>
+        <CodeListing Id="install-command" Label="Install command" Text="@Catalog.InstallCommand" CopyLabel="Copy command" />
+        <p dir="auto">This is a preview. Before <code>1.0.0</code>, a minor version may change the API.</p>
+    </section>
+
+    <section class="reading-measure" aria-labelledby="get-started">
+        <h2 id="get-started">Get started</h2>
+        <ol>
+            @foreach (var guide in Catalog.Pages.Where(p => p.Route.StartsWith("guides/")))
+            {
+                <li><a class="fl-link" href="@Links.Href(guide.Route)">@guide.Title</a> — <bdi>@GuideTask(guide)</bdi></li>
+            }
+        </ol>
+    </section>
+
+    <section class="reading-measure" aria-labelledby="components">
+        <h2 id="components">Component reference</h2>
+        <p dir="auto">Open a component to try its examples and read its API. The package carries the full reference in its <code>docs/</code> folder.</p>
+        <ul>
+            @foreach (var component in Catalog.Pages.Where(p => p.Route.StartsWith("components/")))
+            {
+                <li><a class="fl-link" href="@Links.Href(component.Route)">@component.Title</a> — <bdi>@component.Summary</bdi></li>
+            }
+        </ul>
+    </section>
+
+    <section class="reading-measure" aria-labelledby="levels">
+        <h2 id="levels">Read the levels</h2>
+        <p dir="auto">A component’s level tells you what still works when no .NET code runs after the response. The host chooses the render mode.</p>
+        <dl class="fl-description-list">
+            @foreach (var level in Catalog.Levels)
+            {
+                <div class="fl-description-list__item"><dt>@level.Name</dt><dd>@level.Description</dd></div>
+            }
+        </dl>
+        <a class="fl-link" href="@Links.Href("guides/render-modes")">Read the render modes guide</a>
+    </section>
+</DocumentFrame>
+
+@code {
+    private DocPage HomePage => Catalog.Get("")!;
+    private static readonly (string Id, string Title)[] Sections =
+        [("install", "Install the package"), ("get-started", "Get started"), ("components", "Component reference"), ("levels", "Read the levels")];
+
+    private static string GuideTask(DocPage page) => page.Route switch
+    {
+        "guides/setting-up-a-host" => "Load the stylesheet, register services and render your first page.",
+        "guides/theming" => "Set the theme, density, direction and accent for a host or one region.",
+        "guides/render-modes" => "Choose where .NET runs and see what works without it.",
+        "guides/forms" => "Name fields, post without script and show validation messages.",
+        _ => page.Summary
+    };
+}

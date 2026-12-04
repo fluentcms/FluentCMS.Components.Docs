@@ -1,0 +1,33 @@
+@using FluentCMS.Components
+
+<div class="fl-stack fl-stack--start">
+    <FlCheckbox Label="Draft reviewed" @bind-Value:get="_reviewed" @bind-Value:set="SetReviewed"
+                Disabled="@(!RendererInfo.IsInteractive || _saving)" />
+    <FlButton Variant="FlButtonVariant.Primary" Disabled="@(!RendererInfo.IsInteractive || !_reviewed)"
+              Busy="_saving" OnClick="SaveAsync">Save draft</FlButton>
+    <p role="status">@(_saving ? "Saving draft…" : $"Saved locally: {_savedCount}")</p>
+    @if (!RendererInfo.IsInteractive)
+    {
+        <p>This simulated save needs interactive Server or WebAssembly callbacks. The controls are disabled on static pages and during prerendering.</p>
+    }
+</div>
+
+@code {
+    private bool _reviewed;
+    private bool _saving;
+    private int _savedCount;
+
+    private void SetReviewed(bool reviewed)
+    {
+        if (!_saving) _reviewed = reviewed;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (!_reviewed || _saving) return;
+        _saving = true;
+        await Task.Delay(1500);
+        _savedCount++;
+        _saving = false;
+    }
+}

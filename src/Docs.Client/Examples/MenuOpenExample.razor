@@ -1,0 +1,19 @@
+@using FluentCMS.Components
+
+<FlButton IconEnd="FlIcons.ChevronDown" popovertarget="menu-document-actions" aria-haspopup="menu">Document actions</FlButton>
+<FlMenu Label="Document actions" Align="FlMenuAlign.End" AdditionalAttributes="MenuAttributes">
+    <ChildContent>
+        <FlMenuItem command="show-modal" commandfor="menu-document-info">Document information</FlMenuItem>
+        <FlMenuSeparator />
+        <FlMenuItem popovertarget="menu-document-actions" popovertargetaction="hide">Close menu</FlMenuItem>
+    </ChildContent>
+</FlMenu>
+<p id="menu-document-help">Open the menu to inspect this document. Escape dismisses it.</p>
+<FlDialog id="menu-document-info" Title="Document information" Description="This draft belongs to the editorial team." />
+
+@code {
+    private static readonly IReadOnlyDictionary<string, object> MenuAttributes = new Dictionary<string, object>
+    {
+        ["id"] = "menu-document-actions", ["aria-describedby"] = "menu-document-help"
+    };
+}

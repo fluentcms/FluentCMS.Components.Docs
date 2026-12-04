@@ -1,0 +1,20 @@
+@using FluentCMS.Components
+
+<FlSplitButton id="split-review" aria-describedby="split-review-help" Variant="FlButtonVariant.Primary" Icon="FlIcons.FileText"
+               ToggleLabel="More review options" ActionAttributes="OpenDraft">
+    <ChildContent>Review draft</ChildContent>
+    <Menu>
+        <FlMenuItem command="show-modal" commandfor="split-review-checklist">Review checklist</FlMenuItem>
+    </Menu>
+</FlSplitButton>
+<p id="split-review-help">Review the draft directly, or open the menu for the checklist.</p>
+
+<FlDialog id="split-review-draft" Title="Draft review" Description="The draft is ready for an editorial review." />
+<FlDialog id="split-review-checklist" Title="Review checklist" Description="Check the title, spelling and publication date." />
+
+@code {
+    private static readonly IReadOnlyDictionary<string, object> OpenDraft = new Dictionary<string, object>
+    {
+        ["command"] = "show-modal", ["commandfor"] = "split-review-draft"
+    };
+}

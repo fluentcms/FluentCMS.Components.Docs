@@ -1,0 +1,18 @@
+@using FluentCMS.Components
+@inject NavigationManager Navigation
+
+@foreach (var size in Sizes)
+{
+    <FlSplitButton Size="size" Href="@SizeUrl(size.ToString())" ToggleLabel="@($"Options for {size}")">
+        <ChildContent>@size</ChildContent>
+        <Menu><FlMenuItem Href="@SizeUrl(null)">Reset size choice</FlMenuItem></Menu>
+    </FlSplitButton>
+}
+<output id="split-size-choice">Chosen size: @(Selected is "Small" or "Medium" or "Large" ? Selected : "Default")</output>
+
+@code {
+    private static readonly FlSize[] Sizes = [FlSize.Small, FlSize.Medium, FlSize.Large];
+    [SupplyParameterFromQuery(Name = "split-size")] private string? Selected { get; set; }
+    private string SizeUrl(string? size) => new UriBuilder(Navigation.GetUriWithQueryParameter("split-size", size))
+        { Fragment = "split-size-choice" }.Uri.AbsoluteUri;
+}

@@ -1,0 +1,19 @@
+@using FluentCMS.Components
+
+<div class="fl-cluster">
+    <section dir="ltr" aria-labelledby="button-direction-ltr" class="fl-stack fl-stack--start">
+        <strong id="button-direction-ltr">Left to right (LTR)</strong>
+        <FlButton IconEnd="FlIcons.ArrowRight" DirectionalIcon popovertarget="button-next-step" aria-haspopup="dialog">Next step</FlButton>
+    </section>
+    <section dir="rtl" aria-labelledby="button-direction-rtl" class="fl-stack fl-stack--start">
+        <strong id="button-direction-rtl">Right to left (RTL)</strong>
+        <FlButton IconEnd="FlIcons.ArrowRight" DirectionalIcon popovertarget="button-next-step" aria-haspopup="dialog">Next step</FlButton>
+    </section>
+</div>
+
+<FlPopover id="button-next-step" Title="Review the draft">
+    <ChildContent><p>Check the title and summary before sharing the draft.</p></ChildContent>
+    <Footer>
+        <FlButton Icon="FlIcons.ArrowLeft" DirectionalIcon popovertarget="button-next-step" popovertargetaction="hide">Back</FlButton>
+    </Footer>
+</FlPopover>

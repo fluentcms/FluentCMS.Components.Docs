@@ -1,0 +1,14 @@
+@using FluentCMS.Components
+@inject NavigationManager Navigation
+
+<FlSplitButton id="split-reading" Href='@Destination("split-reading-brief")' ToggleLabel="Other reading options">
+    <ChildContent>Read the brief</ChildContent>
+    <Menu><FlMenuItem Href='@Destination("split-reading-checklist")'>Read the checklist</FlMenuItem></Menu>
+</FlSplitButton>
+
+<p id="split-reading-brief" tabindex="-1"><strong>Brief:</strong> Write a short release announcement for the team.</p>
+<p id="split-reading-checklist" tabindex="-1"><strong>Checklist:</strong> Confirm the date and ask an editor to review the copy.</p>
+
+@code {
+    private string Destination(string id) => new UriBuilder(Navigation.Uri) { Fragment = id }.Uri.AbsoluteUri;
+}

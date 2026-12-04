@@ -1,0 +1,33 @@
+@inject SiteLocation Links
+
+<section data-example="@Sample.Id" aria-labelledby="@Sample.Id">
+    <h3 id="@Sample.Id">@Sample.Title</h3>
+    <p class="reading-measure" dir="auto">@Sample.Description</p>
+    <div class="fl-columns">
+        <div class="fl-columns__side" data-preview>
+            <FlCard id="@(ExampleId + "-preview")" Title="Preview" HeadingLevel="4" Flush="@IsShell">
+                @if (IsShell)
+                {
+                    <iframe class="example-frame" title="App shell preview" src="@Links.Href("examples/app-shell")"></iframe>
+                }
+                else
+                {
+                    <DynamicComponent Type="Sample.ComponentType" />
+                }
+            </FlCard>
+        </div>
+        <div class="fl-columns__main" data-source id="@(IsDialog ? "example-source" : null)">
+            <CodeListing Id="@SourceId" Label="@Sample.FileName" Text="@Sample.Source" HeadingLevel="4" />
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ComponentExample Sample { get; set; } = default!;
+    [Parameter, EditorRequired] public string ComponentName { get; set; } = "";
+
+    private bool IsShell => Sample.ComponentType == typeof(AppShellExample);
+    private bool IsDialog => Sample.ComponentType == typeof(DialogExample);
+    private string ExampleId => $"{ComponentName}-{Sample.Id}";
+    private string SourceId => IsDialog ? "dialog-source" : ExampleId + "-source";
+}

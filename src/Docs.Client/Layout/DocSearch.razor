@@ -1,0 +1,34 @@
+@inject SiteLocation Links
+
+<form class="fl-stack fl-stack--gap-2" role="search"
+      aria-label="@(Header ? "Header search" : "Find pages")" method="get" action="find" target="_top">
+    @if (!Header)
+    {
+        <label for="find-query">Search guides and components</label>
+    }
+    <div class="fl-cluster fl-cluster--nowrap">
+        <FlTextInput id="@(Header ? "header-query" : "find-query")" Type="FlTextInputType.Search" name="q"
+                     Icon="@(Header ? null : FlIcons.Search)" @bind-Value="_query" autocomplete="off"
+                     placeholder="@(Header ? "Search pages" : "For example, dialog")"
+                     aria-label="@(Header ? "Search documentation" : null)" />
+        @if (Header)
+        {
+            <FlButton Type="FlButtonType.Submit" IconOnly Icon="FlIcons.Search" Label="Submit header search" title="Search" />
+        }
+        else
+        {
+            <FlButton Type="FlButtonType.Submit" Variant="FlButtonVariant.Primary">Search</FlButton>
+        }
+    </div>
+    @foreach (var entry in Links.Appearance)
+    {
+        <input type="hidden" name="@entry.Key" value="@entry.Value" />
+    }
+</form>
+
+@code {
+    [Parameter] public bool Header { get; set; }
+    private string? _query;
+
+    protected override void OnInitialized() => _query = Header ? null : Links.Query;
+}

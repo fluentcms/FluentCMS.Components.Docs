@@ -1,0 +1,29 @@
+@inject NavigationManager Navigation
+@inject SiteLocation Links
+
+<!DOCTYPE html>
+<html lang="en" dir="@Links.Direction" data-fl-theme="@(Links.Theme == "auto" ? null : Links.Theme)" data-fl-density="@Links.Density">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="@Navigation.BaseUri" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="@Assets["_content/FluentCMS.Components/fluentcms-components.css"]" />
+    <link rel="stylesheet" href="@Assets["docs.css"]" />
+    <script type="module" src="@Assets["example-source.js"]"></script>
+    <HeadOutlet @rendermode="Mode" />
+</head>
+<body class="fl-root">
+    <Routes @rendermode="Mode" />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>
+
+@code {
+    private IComponentRenderMode? Mode => Links.Mode switch
+    {
+        "server" => InteractiveServer,
+        "wasm" => InteractiveWebAssembly,
+        _ => null
+    };
+}

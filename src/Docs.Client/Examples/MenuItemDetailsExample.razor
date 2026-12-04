@@ -1,0 +1,29 @@
+@using FluentCMS.Components
+@using Microsoft.AspNetCore.Components.Web
+
+<div @onkeydown="HandleShortcut">
+    <FlButton IconEnd="FlIcons.ChevronDown" popovertarget="menu-file-details" aria-haspopup="menu">File details</FlButton>
+    <FlMenu id="menu-file-details" Label="File details">
+        <FlMenuItem Icon="FlIcons.FileText" IconEnd="FlIcons.ArrowRight" Description="Read the project summary" Badge="TXT"
+                    Shortcut="@Shortcut" aria-keyshortcuts="@Shortcut" command="show-modal" commandfor="menu-file-outline">
+            <ChildContent>Open outline</ChildContent>
+        </FlMenuItem>
+    </FlMenu>
+    <FlDialog id="menu-file-outline" Title="Project outline" Description="Draft the announcement, review the copy, then choose a release date."
+              @bind-Open="_open" />
+</div>
+@if (RendererInfo.IsInteractive)
+{
+    <p>With focus inside this example, press F2 to open the outline. The host handles the key; the menu only shows it.</p>
+}
+
+@code {
+    private bool _open;
+    private string? Shortcut => RendererInfo.IsInteractive ? "F2" : null;
+
+    private void HandleShortcut(KeyboardEventArgs key)
+    {
+        if (key is { Key: "F2", AltKey: false, CtrlKey: false, MetaKey: false, ShiftKey: false, Repeat: false })
+            _open = true;
+    }
+}

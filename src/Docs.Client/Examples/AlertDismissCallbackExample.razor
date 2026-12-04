@@ -1,0 +1,41 @@
+@using FluentCMS.Components
+@using Microsoft.AspNetCore.Components.Web
+
+<div class="fl-stack">
+    @if (_open)
+    {
+        <FlAlert Title="This proof includes reviewer notes" Tone="FlBadgeTone.Info" Announce="false" Dismissible OnDismiss="@(() => SetOpen(false))">
+            <span tabindex="-1" @ref="_message">Share the clean copy with readers and keep this proof for the editorial team.</span>
+        </FlAlert>
+    }
+    else
+    {
+        <p>The reviewer notice is hidden in this preview.</p>
+        <div><FlButton @ref="_restore" Size="FlSize.Small" OnClick="@(() => SetOpen(true))">Show notice again</FlButton></div>
+    }
+    @if (!RendererInfo.IsInteractive)
+    {
+        <p>The callback close button appears only in an interactive render mode. Use a form to dismiss a notice without script.</p>
+    }
+</div>
+
+@code {
+    private bool _open = true;
+    private bool _moveFocus;
+    private FlButton _restore = default!;
+    private ElementReference _message;
+
+    private void SetOpen(bool open)
+    {
+        _open = open;
+        _moveFocus = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_moveFocus) return;
+        _moveFocus = false;
+        if (_open) await _message.FocusAsync();
+        else await _restore.FocusAsync();
+    }
+}

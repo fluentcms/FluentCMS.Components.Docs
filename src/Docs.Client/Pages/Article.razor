@@ -1,0 +1,103 @@
+@page "/guides/setting-up-a-host"
+@page "/guides/theming"
+@page "/guides/render-modes"
+@page "/guides/forms"
+@page "/components/dialog"
+@page "/components/button"
+@page "/components/app-shell"
+@page "/components/command-palette"
+@page "/components/icon"
+@page "/components/split-button"
+@page "/components/menu"
+@page "/components/avatar"
+@page "/components/badge"
+@page "/components/tag"
+@page "/components/card"
+@page "/components/alert"
+@inject DocCatalog Catalog
+@inject SiteLocation Links
+
+@if (_page is not null)
+{
+    <DocumentFrame Page="_page" Introduction="@(_examples.Count > 0 ? _page.Summary : null)" Sections="_sections">
+        @if (_examples.Count > 0)
+        {
+            @if (_stacked)
+            {
+                <div id="examples">
+                    <div class="fl-stack" id="@(_page.Route == "components/button" ? "live-example" : null)">
+                        @foreach (var sample in _examples)
+                        {
+                            <ExampleBlock @key="sample.Id" Sample="sample" ComponentSlug="@(_page.Route.Split('/')[1])" PreviousId="@PreviousId(_page.Route, sample.Id)" />
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <section aria-labelledby="examples" id="@(_page.Route == "components/dialog" ? null : "live-example")">
+                    <h2 id="examples">Examples</h2>
+                    @foreach (var sample in _examples)
+                    {
+                        <ExamplePair @key="sample.Id" Sample="sample" ComponentName="@(_page.Route.Split('/')[1])" />
+                    }
+                </section>
+            }
+            @if (_page.Route == "components/dialog")
+            {
+                <section class="reading-measure" aria-labelledby="use-the-example">
+                    <h2 id="use-the-example">Use the example</h2>
+                    @((MarkupString)Catalog.DialogInstructionsHtml(Links.Href))
+                </section>
+            }
+            <hr class="fl-divider" />
+            <p class="reading-measure" dir="auto">The reference below comes from the <a class="fl-link" href="@Catalog.PackageUrl">published package</a>.
+                @if (_examples.Any(sample => sample.LinkedParameters.Count > 0))
+                {
+                    <text> Follow a linked name in the <a class="fl-link" href="@Links.Href(_page.Route + "#parameters")">Parameters section</a> to try its example.</text>
+                }
+                else
+                {
+                    <text> The Gallery is the library’s sample application.</text>
+                }
+            </p>
+        }
+        <div class="reference-body">@_html</div>
+    </DocumentFrame>
+}
+
+@code {
+    private DocPage? _page;
+    private IReadOnlyList<ComponentExample> _examples = [];
+    private bool _stacked;
+    private MarkupString _html;
+    private IReadOnlyList<(string Id, string Title)> _sections = [];
+
+    protected override void OnParametersSet()
+    {
+        _page = Catalog.Get(Links.Route);
+        if (_page is null) return;
+        _examples = _page.Route.StartsWith("components/", StringComparison.Ordinal) ? Catalog.Examples(_page) : [];
+        _stacked = DocCatalog.UsesStackedExamples(_page);
+        var sections = new List<(string Id, string Title)>();
+        if (_examples.Count > 0)
+        {
+            if (!_stacked) sections.Add(("examples", "Examples"));
+            sections.AddRange(_examples.Select(sample => (sample.Id, sample.Title)));
+        }
+        if (_page.Route == "components/dialog")
+        {
+            sections.Add(("use-the-example", "Use the example"));
+        }
+        sections.AddRange(Catalog.Headings(_page));
+        _sections = sections;
+        _html = (MarkupString)Catalog.RenderHtml(_page, Links.Href);
+    }
+
+    private static string? PreviousId(string route, string example) => (route, example) switch
+    {
+        ("components/button", "default-buttons") => "variants",
+        ("components/button", "danger-buttons") => "danger",
+        _ => null
+    };
+}

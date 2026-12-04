@@ -1,0 +1,15 @@
+@using FluentCMS.Components
+@inject NavigationManager Navigation
+
+<div class="fl-stack">
+    <FlCard id="card-photo-desk" Title="Photo desk" HeadingLevel="3">
+        <Actions><a class="fl-link" href="@NotesHref">Read handoff notes</a></Actions>
+        <ChildContent>The garden portraits have captions. The cover still needs a photographer credit.</ChildContent>
+        <Footer>Next reviewer: Ada Lindqvist</Footer>
+    </FlCard>
+    <p id="card-handoff-notes" tabindex="-1"><strong>Handoff notes:</strong> Confirm the photographer’s preferred credit before approving the cover.</p>
+</div>
+
+@code {
+    private string NotesHref => new UriBuilder(Navigation.Uri) { Fragment = "card-handoff-notes" }.Uri.AbsoluteUri;
+}

@@ -1,0 +1,55 @@
+@inject SiteLocation Links
+
+<div class="fl-app-shell__band">
+    <div class="fl-cluster fl-cluster--between">
+        <nav class="fl-cluster" aria-label="Render mode">
+            <strong>Render mode</strong>
+            @foreach (var mode in Modes)
+            {
+                <a class="fl-link fl-link--standalone" href="@Links.SwitchMode(mode.Value)" aria-current="@(mode.Value == Links.Mode ? "true" : null)"
+                   target="_top" data-enhance-nav="false">
+                    @if (mode.Value == Links.Mode) { <FlIcon Icon="FlIcons.Check" Size="FlSize.Small" /> }
+                    @mode.Label
+                </a>
+            }
+        </nav>
+        <FlButton Variant="FlButtonVariant.Subtle" Size="FlSize.Small" Icon="FlIcons.SlidersHorizontal"
+                  popovertarget="reader-appearance" aria-haspopup="dialog">Appearance</FlButton>
+        <FlPopover id="reader-appearance" Title="Appearance" Align="FlPopoverAlign.End">
+            <ChildContent>
+                @foreach (var setting in Settings)
+                {
+                    <div role="group" aria-label="@setting.Label">
+                        <strong>@setting.Label</strong>
+                        <div class="fl-cluster">
+                            @foreach (var option in setting.Options)
+                            {
+                                <a class="fl-link fl-link--standalone" href="@Links.WithSetting(setting.Key, option.Value)"
+                                   aria-current="@(Current(setting.Key) == option.Value ? "true" : null)"
+                                   target="_top" data-enhance-nav="false">
+                                    @if (Current(setting.Key) == option.Value) { <FlIcon Icon="FlIcons.Check" Size="FlSize.Small" /> }
+                                    @option.Label
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </ChildContent>
+        </FlPopover>
+    </div>
+</div>
+
+@code {
+    private sealed record Choice(string Value, string Label);
+    private sealed record Setting(string Key, string Label, Choice[] Options);
+
+    private static readonly Choice[] Modes = [new("static", "Static"), new("server", "Server"), new("wasm", "WebAssembly")];
+    private static readonly Setting[] Settings =
+    [
+        new("theme", "Theme", [new("auto", "Auto"), new("light", "Light"), new("dark", "Dark")]),
+        new("density", "Density", [new("comfortable", "Comfortable"), new("compact", "Compact")]),
+        new("dir", "Direction", [new("ltr", "Left to right"), new("rtl", "Right to left")])
+    ];
+
+    private string Current(string key) => key switch { "theme" => Links.Theme, "density" => Links.Density, _ => Links.Direction };
+}
