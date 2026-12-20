@@ -1,0 +1,44 @@
+@page "/foundations/tokens"
+@using System.Text.RegularExpressions
+
+<PageTitle>Tokens · @SiteInfo.Name</PageTitle>
+<HeadContent><link rel="canonical" href="@($"{SiteInfo.Address}/static/foundations/tokens")" /></HeadContent>
+
+<div class="fl-app-shell__page fl-stack fl-stack--gap-8">
+    <header class="fl-page-header">
+        <div class="fl-page-header__main">
+            <div class="fl-page-header__heading"><h1 class="fl-page-header__title" tabindex="-1">Tokens</h1></div>
+            <p class="fl-page-header__subtitle">The custom properties of the shipped stylesheet, drawn in the theme, density and direction you chose. Set one in your own stylesheet to change it; see <a class="fl-link fl-link--inline" href="guides/theming">Theming</a>.</p>
+        </div>
+    </header>
+
+    @foreach ((string title, string prefix, string kind) in s_groups)
+    {
+        <section class="fl-stack fl-stack--gap-3" aria-labelledby="@($"tokens-{prefix}")">
+            <h2 class="site-heading" id="@($"tokens-{prefix}")">@title</h2>
+            <ul class="site-tokens site-tokens--@kind" role="list">
+                @foreach (string name in s_names.Where(name => name.StartsWith($"--fl-{prefix}", StringComparison.Ordinal)))
+                {
+                    <li @key="name">
+                        <span class="site-tokens__sample" style="--sample: var(@name)" aria-hidden="true"></span>
+                        <code>@name</code>
+                        <button type="button" class="fl-button fl-button--subtle fl-button--s" data-copy-text="var(@name)" aria-label="Copy var(@name)">Copy</button>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>
+
+@code {
+    private static readonly (string, string, string)[] s_groups =
+    [
+        ("Colour", "color-", "color"), ("Space", "space-", "space"), ("Radius", "radius-", "radius"),
+        ("Font size", "font-size-", "font"), ("Shadow", "shadow-", "shadow"), ("Size", "size-", "size"),
+        ("Control", "control-", "plain"), ("Motion", "duration-", "plain"),
+    ];
+
+    // The names the token layer declares. A component's own properties, such as --fl-button-bg, are on its page.
+    private static readonly string[] s_names = [.. Regex.Matches(DocStore.Stylesheet, @"^\s*(--fl-(?:color|space|radius|font-size|shadow|size|control|duration)-[a-z0-9-]+):", RegexOptions.Multiline)
+        .Select(match => match.Groups[1].Value).Distinct()];
+}

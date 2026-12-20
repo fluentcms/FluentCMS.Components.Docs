@@ -1,0 +1,9 @@
+<div class="doc-code">
+    <button type="button" class="fl-button fl-button--subtle fl-button--s doc-code__copy" data-copy>Copy</button>
+    <pre tabindex="0" role="group" aria-label="@(Language is { Length: > 0 } ? $"{Language} source" : "Source")"><code>@Code</code></pre>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+    [Parameter] public string? Language { get; set; }
+}

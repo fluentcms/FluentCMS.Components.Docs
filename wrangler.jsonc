@@ -1,0 +1,17 @@
+// The site as an assets-only Cloudflare Worker (docs/planning/website.md, Changes of 19 December 2026).
+// "dotnet run --project src/Site -c Release -- export artifacts/site" writes the folder this file names.
+{
+  "name": "fluentcms-components-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "artifacts/site",
+    // "components/button.html" answers "components/button", and an address of no file answers 404.html with 404.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "components.fluentcms.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}

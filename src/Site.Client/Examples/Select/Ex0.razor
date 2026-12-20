@@ -1,0 +1,15 @@
+@using FluentCMS.Components
+
+<FlField Label="Default language" Required>
+    <FlSelect Options="Languages" @bind-Value="_language" Placeholder="Choose a language" />
+</FlField>
+
+@code {
+    private string? _language = "en";
+    private static readonly FlSelectOption[] Languages =
+    [
+        new("en", "English (EN)"),
+        new("fr", "French (FR)"),
+        new("de", "German (DE)"),
+    ];
+}

@@ -1,0 +1,21 @@
+@* What a reader hands to an agent: the Markdown of this page, copied, opened, or passed to a chat. *@
+<button type="button" class="fl-button fl-button--s" data-copy-url="@Page.MarkdownAddress">Copy page</button>
+<FlButton id="@($"{_id}-more")" Size="FlSize.Small" IconOnly Icon="FlIcons.Ellipsis" Label="More ways to read this page" popovertarget="@_id" aria-haspopup="menu" />
+<FlMenu id="@_id" Label="Read this page" Align="FlAlign.End">
+    <FlMenuItem Href="@Page.MarkdownAddress" Icon="FlIcons.FileText" data-enhance-nav="false">View as Markdown</FlMenuItem>
+    <FlMenuItem Href="@Chat("https://claude.ai/new?q=")" Icon="FlIcons.Bot" IconEnd="FlIcons.ExternalLink">Open in Claude</FlMenuItem>
+    <FlMenuItem Href="@Chat("https://chatgpt.com/?q=")" Icon="FlIcons.MessageSquare" IconEnd="FlIcons.ExternalLink">Open in ChatGPT</FlMenuItem>
+    <FlMenuSeparator />
+    <FlMenuItem Href="@($"{SiteInfo.Repository}/blob/main/{Page.PackagePath}")" Icon="FlIcons.Code" IconEnd="FlIcons.ExternalLink">Source on GitHub</FlMenuItem>
+</FlMenu>
+
+@code {
+    private string _id = "";
+
+    [Parameter, EditorRequired] public DocPage Page { get; set; } = default!;
+
+    protected override void OnParametersSet() => _id = "page-actions-" + Page.Id.Replace('/', '-');
+
+    private string Chat(string address) => address + Uri.EscapeDataString(
+        $"Read {SiteInfo.Address}{Page.MarkdownAddress} so that I can ask questions about {Page.Title} in FluentCMS Components {SiteInfo.Version}.");
+}

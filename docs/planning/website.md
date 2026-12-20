@@ -1,6 +1,6 @@
 # The website
 
-Status: plan, 3 December 2026. It says what the public site is, and what stays in the library repository. It is not a decision record. [D18](https://github.com/fluentcms/FluentCMS.Components/blob/main/docs/decisions/README.md) still says the site is the WebAssembly build of the library repository on GitHub Pages. This plan replaces that: the public site is this repository, and it runs all three render modes. D18 is replaced when this plan is accepted.
+Status: plan, 3 December 2026, changed 19 December 2026. It says what the public site is, and what stays in the library repository. It is not a decision record. [D18](https://github.com/fluentcms/FluentCMS.Components/blob/main/docs/decisions/README.md) still says the site is the WebAssembly build of the library repository on GitHub Pages. This plan replaces that: the public site is this repository, and it runs all three render modes. D18 is replaced when this plan is accepted.
 
 The choices already made:
 
@@ -10,6 +10,19 @@ The choices already made:
 - The first site includes the adopter pages and the contributor pages: the guides, the decision records, the implementation guide and the releases.
 - Agents get a Markdown contract: `llms.txt`, a Markdown file for each document, a control that copies that file, and a generated catalog. No chat and no MCP server in this version.
 - The site's own addresses are new. They are not aliases of the Gallery routes, and the tests are not rewritten to match them.
+
+## Changes of 19 December 2026
+
+The first build of the site changed six things in this plan. Where a section below says otherwise, this section holds.
+
+- **The home page is a showcase.** It keeps what the README says, and adds a hero with live components, the three levels, the reasons to use the library, the theme, density and direction switches, and a section for coding agents. It is still not a second source of prose about a component.
+- **The site is files on a static host.** It is published to a Cloudflare Worker with static assets, as the Gallery is. `dotnet run --project src/Site -- export <folder>` asks the running application for every page and keeps the answers. `/static/…` pages are plain HTML and are the canonical ones. `/wasm/…` pages are the same pages, prerendered, which WebAssembly then makes interactive. `/server/…` needs a server, so it exists only where the site runs from a checkout; the mode menu offers it on a loopback address alone.
+- **The switches are kept in the browser, not in the query string.** A static host does not read a query, so the theme, the density and the direction are stored by the script of the site and applied before the page is drawn.
+- **Agents get more than the Markdown contract.** Each page has Copy page, View as Markdown, Open in Claude and Open in ChatGPT. The site serves a skill at `/skill/SKILL.md` and has a page, Use with AI, for each tool. There is still no chat and no MCP server.
+- **The site was built before step 1 of the order.** It references `FluentCMS.Components` 1.2.0, which has no catalog, no **When to use** sections and no packed decisions. Until a package carries them, the site keeps the group of each page in `DocStore`, makes `/catalog.json` itself, and links the decisions on GitHub.
+- **The address is `components.fluentcms.com`**, which the Gallery has today. The Gallery moves or goes back to a checkout before the site is deployed there.
+
+Live examples are written by `tools/GenerateExamples.cs` from the fenced Razor examples of the packed reference, one component for each, so the source a reader copies is the source that runs. An example that cannot stand alone is listed in `src/Site.Client/Examples/excluded.txt` and is shown as source only. In 1.2.0 that is 74 of 119. The fix is in the library repository: an example that carries the few lines of `@code` it needs becomes live here with no change to the site.
 
 ## Two repositories
 

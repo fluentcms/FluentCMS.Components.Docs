@@ -1,0 +1,6 @@
+@page "/screens"
+
+@if (DocStore.Find("guides/reference-screens") is { } doc)
+{
+    <DocView Page="doc" />
+}

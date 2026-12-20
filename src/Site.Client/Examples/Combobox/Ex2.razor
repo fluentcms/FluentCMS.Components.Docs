@@ -1,0 +1,13 @@
+<FlField Label="Labels">
+    <FlCombobox Options="Labels" @bind-Value="_labels" Placeholder="Add a label" AllowNew maxlength="40" />
+</FlField>
+
+@code {
+    private List<string> _labels = ["Urgent", "Launch"];
+    private static readonly FlComboboxOption[] Labels =
+    [
+        new("Urgent", "Urgent"),
+        new("Billing", "Billing"),
+        new("Customer", "Customer"),
+    ];
+}

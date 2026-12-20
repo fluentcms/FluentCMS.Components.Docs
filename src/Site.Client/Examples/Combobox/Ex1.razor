@@ -1,0 +1,13 @@
+<FlField Label="Teams">
+    <FlCombobox Options="Teams" @bind-Value="_teams" Placeholder="Add a team" />
+</FlField>
+
+@code {
+    private string[] _teams = ["design"];
+    private static readonly FlComboboxOption[] Teams =
+    [
+        new("design", "Design") { Group = "Product" },
+        new("research", "Research") { Group = "Product" },
+        new("support", "Support") { Group = "Operations" },
+    ];
+}

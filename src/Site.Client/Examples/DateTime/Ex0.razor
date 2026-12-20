@@ -1,0 +1,21 @@
+@using FluentCMS.Components
+
+<FlField Label="Start date">
+    <FlDateInput @bind-Value="_start" name="start" />
+</FlField>
+<FlField Label="End date">
+    <FlDateInput @bind-Value="_end" name="end" />
+</FlField>
+<FlField Label="Local reminder">
+    <FlDateInput @bind-Value="_reminder" WithTime name="reminder" />
+</FlField>
+<FlField Label="Quiet time">
+    <FlTimeInput @bind-Value="_quiet" Step="1" name="quiet" />
+</FlField>
+
+@code {
+    private DateOnly? _start;
+    private DateOnly? _end;
+    private DateTime? _reminder;
+    private TimeOnly? _quiet;
+}

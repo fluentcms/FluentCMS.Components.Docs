@@ -1,0 +1,20 @@
+<FlTree Label="Files" Items="items" @bind-Selected="selected" @bind-Expanded="open" />
+
+@code {
+    private readonly IReadOnlyList<FlTreeItem> items =
+    [
+        new("projects", "Projects")
+        {
+            Icon = FlIcons.Folder, IconOpen = FlIcons.FolderOpen, Count = 2,
+            Children =
+            [
+                new("brief", "Brief.pdf") { Icon = FlIcons.FileText },
+                new("budget", "Budget.xlsx") { Icon = FlIcons.File },
+            ],
+        },
+        new("restricted", "Restricted") { Icon = FlIcons.Lock, Disabled = true },
+    ];
+
+    private string? selected = "brief";
+    private IReadOnlyList<string> open = ["projects"];
+}

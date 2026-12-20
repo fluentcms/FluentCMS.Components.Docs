@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore
+      # The live examples are the examples of the package, and nothing else.
+      - run: dotnet run tools/GenerateExamples.cs -- --check
+      - run: dotnet build -c Release --no-restore
+      # Every page answers, in the static and the WebAssembly mode.
+      - run: dotnet run --project src/Site -c Release --no-build -- export artifacts/site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: artifacts/site

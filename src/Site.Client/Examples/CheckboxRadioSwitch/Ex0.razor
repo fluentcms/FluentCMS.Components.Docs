@@ -1,0 +1,18 @@
+@using FluentCMS.Components
+
+<FlField Label="Who can sign up" Required Help="This applies to new accounts.">
+    <FlRadioGroup Options="Options" @bind-Value="_signup" />
+</FlField>
+<FlCheckbox Label="Email me about new accounts" @bind-Value="_notify" />
+<FlSwitch Label="Schedule daily invitations" @bind-Value="_schedule" LabelStart />
+
+@code {
+    private string? _signup;
+    private bool _notify;
+    private bool _schedule;
+    private static readonly FlRadioOption[] Options =
+    [
+        new("invited", "Invited people only"),
+        new("domain", "Verified domain") { Description = "Verify a work address." },
+    ];
+}

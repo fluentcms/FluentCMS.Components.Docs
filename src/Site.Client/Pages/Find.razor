@@ -1,0 +1,71 @@
+@page "/find"
+@inject NavigationManager Navigation
+
+<PageTitle>Find · @SiteInfo.Name</PageTitle>
+
+<div class="fl-app-shell__page fl-stack fl-stack--gap-6">
+    <header class="fl-page-header">
+        <div class="fl-page-header__main">
+            <div class="fl-page-header__heading"><h1 class="fl-page-header__title" tabindex="-1">Find</h1></div>
+            <p class="fl-page-header__subtitle">Type a word of a title, a component name such as <code>FlDialog</code>, or what you need it for.</p>
+        </div>
+    </header>
+
+    @* A form with the method get, so the address holds the word and the page works where nothing runs in the browser.
+       On the files of the public site there is no server to read the query, so the script of the site filters the list. *@
+    <form role="search" method="get" action="find" class="site-find" @onsubmit="Submit">
+        <FlTextInput Type="FlTextInputType.Search" Icon="FlIcons.Search" name="q" id="find-input" @bind-Value="_query" UpdateOnInput
+                     placeholder="Find a component or a guide…" aria-label="Find a component or a guide" data-site-find />
+        <FlButton Type="FlButtonType.Submit" Variant="FlButtonVariant.Primary">Find</FlButton>
+    </form>
+
+    <p class="fl-help" role="status" data-site-find-status>@(_results.Count == 1 ? "1 page" : $"{_results.Count} pages")</p>
+
+    <ul class="site-results" role="list">
+        @foreach (DocPage doc in _all)
+        {
+            <li @key="doc.Id" hidden="@(!_results.Contains(doc))" data-site-find-text="@Haystack(doc)">
+                <a class="fl-link fl-link--quiet" href="@doc.Id">@doc.Title</a>
+                <FlBadge>@(doc.Kind == "component" ? doc.Group : doc.Group ?? "Guide")</FlBadge>
+                <p class="fl-help">@doc.Lede</p>
+            </li>
+        }
+    </ul>
+</div>
+
+@code {
+    private static readonly IReadOnlyList<DocPage> _all = DocStore.All;
+    private string _query = "";
+    private string _applied = "\0";
+    private List<DocPage> _results = [];
+
+    [SupplyParameterFromQuery(Name = "q")] public string? Q { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _query = Q ?? "";
+        Apply();
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Where the page is interactive the list follows the box as it is typed in.
+        if (RendererInfo.IsInteractive && _query != _applied)
+        {
+            Apply();
+            StateHasChanged();
+        }
+    }
+
+    private void Submit() => Navigation.NavigateTo(_query.Length == 0 ? "find" : $"find?q={Uri.EscapeDataString(_query)}");
+
+    private void Apply()
+    {
+        _applied = _query;
+        string[] words = _query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        _results = [.. _all.Where(doc => words.All(word => Haystack(doc).Contains(word, StringComparison.OrdinalIgnoreCase)))];
+    }
+
+    private static string Haystack(DocPage doc) =>
+        $"{doc.Title} {string.Join(' ', doc.Components)} {doc.Group} {doc.Lede}".ToLowerInvariant();
+}

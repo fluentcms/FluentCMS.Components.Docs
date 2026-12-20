@@ -1,0 +1,76 @@
+@page "/ai"
+
+<PageTitle>Use with AI · @SiteInfo.Name</PageTitle>
+<HeadContent>
+    <meta name="description" content="How a coding agent reads the documents of FluentCMS Components: the package folder, llms.txt, a Markdown file for each page, and a skill." />
+    <link rel="canonical" href="@($"{SiteInfo.Address}/static/ai")" />
+</HeadContent>
+
+<div class="fl-app-shell__page doc">
+    <article class="doc__body">
+        <header class="fl-page-header">
+            <div class="fl-page-header__main">
+                <div class="fl-page-header__heading"><h1 class="fl-page-header__title" tabindex="-1">Use with AI</h1></div>
+                <p class="fl-page-header__subtitle">A coding agent writes correct markup when it reads the page of a component first. These are the places it reads from.</p>
+            </div>
+        </header>
+
+        <div class="doc-prose">
+            <h2 id="package">The package carries its documents</h2>
+            <p>The package has a <code>docs/</code> folder with the Markdown of every component and guide, for the version your project uses. An agent that works in your repository reads them from the restored package folder, with no network:</p>
+        </div>
+        <CodeBlock Language="text" Code="@($"~/.nuget/packages/fluentcms.components/{SiteInfo.Version}/docs/components/button.md\n~/.nuget/packages/fluentcms.components/{SiteInfo.Version}/docs/guides/setting-up-a-host.md")" />
+
+        <div class="doc-prose">
+            <h2 id="files">The files of this site</h2>
+            <div class="doc-table" tabindex="0" role="group" aria-label="Table">
+                <table>
+                    <thead><tr><th>Address</th><th>What it is</th></tr></thead>
+                    <tbody>
+                        <tr><td><a href="/llms.txt" data-enhance-nav="false"><code>/llms.txt</code></a></td><td>The index: every document, its address and one line about it.</td></tr>
+                        <tr><td><a href="/llms-full.txt" data-enhance-nav="false"><code>/llms-full.txt</code></a></td><td>Every document in one file, for a model with room for it.</td></tr>
+                        <tr><td><code>/llms/components/button.md</code></td><td>One Markdown file for each page. The <strong>Copy page</strong> button of a page copies it.</td></tr>
+                        <tr><td><a href="/catalog.json" data-enhance-nav="false"><code>/catalog.json</code></a></td><td>The pages as data: kind, group, level, component names, headings.</td></tr>
+                        <tr><td><a href="/skill/SKILL.md" data-enhance-nav="false"><code>/skill/SKILL.md</code></a></td><td>A skill: the rules of the library and where each page is.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Each HTML page also names its Markdown in a <code>link rel="alternate" type="text/markdown"</code>.</p>
+
+            <h2 id="skill">Install the skill</h2>
+            <p>The skill is one file. It tells an agent to read the page of a component before it writes one, and lists the pages. Save it where your tool looks for skills or rules.</p>
+        </div>
+
+        <div class="doc-prose"><h3 id="claude-code">Claude Code</h3></div>
+        <CodeBlock Language="powershell" Code="@($"mkdir .claude/skills/fluentcms-components\ncurl -o .claude/skills/fluentcms-components/SKILL.md {SiteInfo.Address}/skill/SKILL.md")" />
+
+        <div class="doc-prose"><h3 id="copilot">GitHub Copilot</h3><p>Add the rules to the instructions of the repository:</p></div>
+        <CodeBlock Language="powershell" Code="@($"curl {SiteInfo.Address}/skill/SKILL.md >> .github/copilot-instructions.md")" />
+
+        <div class="doc-prose"><h3 id="cursor">Cursor</h3></div>
+        <CodeBlock Language="powershell" Code="@($"curl -o .cursor/rules/fluentcms-components.mdc {SiteInfo.Address}/skill/SKILL.md")" />
+
+        <div class="doc-prose"><h3 id="codex">Codex and other agents that read AGENTS.md</h3><p>Add these lines to <code>AGENTS.md</code>:</p></div>
+        <CodeBlock Language="markdown" Code="@s_agents" />
+
+        <div class="doc-prose">
+            <h2 id="chat">In a chat</h2>
+            <p>Open the menu beside <strong>Copy page</strong> on any page and choose <strong>Open in Claude</strong> or <strong>Open in ChatGPT</strong>. The chat opens with the address of that page's Markdown. Or paste a prompt of your own:</p>
+        </div>
+        <CodeBlock Language="text" Code="@($"Read {SiteInfo.Address}/llms.txt and the pages it lists for the dialog and the field.\nThen write a Razor page with a dialog that holds a form of two fields.")" />
+
+        <div class="doc-prose">
+            <h2 id="not">What there is not</h2>
+            <p>There is no chat on this site and no MCP server. The documents are files, and a file is what every agent can read.</p>
+        </div>
+    </article>
+</div>
+
+@code {
+    private static readonly string s_agents =
+        "## FluentCMS.Components\n\n" +
+        "This project uses the FluentCMS.Components package for its interface.\n" +
+        "Before you write or change a component, read its page in the package folder,\n" +
+        "`~/.nuget/packages/fluentcms.components/<version>/docs/components/<name>.md`,\n" +
+        $"or at {SiteInfo.Address}/llms.txt. Do not guess a parameter.";
+}

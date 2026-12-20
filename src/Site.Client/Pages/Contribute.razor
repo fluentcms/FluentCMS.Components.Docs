@@ -1,0 +1,34 @@
+@page "/contribute"
+
+<PageTitle>Contribute · @SiteInfo.Name</PageTitle>
+<HeadContent><link rel="canonical" href="@($"{SiteInfo.Address}/static/contribute")" /></HeadContent>
+
+<div class="fl-app-shell__page fl-stack fl-stack--gap-6">
+    <header class="fl-page-header">
+        <div class="fl-page-header__main">
+            <div class="fl-page-header__heading"><h1 class="fl-page-header__title" tabindex="-1">Contribute</h1></div>
+            <p class="fl-page-header__subtitle">The library, its gallery and its tests are one repository. This site only shows the documents of a published package.</p>
+        </div>
+    </header>
+
+    <ul class="site-tiles" role="list">
+        @foreach (DocPage doc in DocStore.Guides("Contribute"))
+        {
+            <li @key="doc.Id"><FlCard Href="@doc.Id"><span class="site-tiles__title"><strong>@doc.Title</strong></span><span class="site-tiles__text">@doc.Lede</span></FlCard></li>
+        }
+        @foreach ((string title, string href, string text) in s_links)
+        {
+            <li @key="href"><FlCard Href="@href"><span class="site-tiles__title"><strong>@title</strong></span><span class="site-tiles__text">@text</span></FlCard></li>
+        }
+    </ul>
+</div>
+
+@code {
+    private static readonly (string, string, string)[] s_links =
+    [
+        ("Decision records", $"{SiteInfo.Repository}/blob/main/docs/decisions/README.md", "Why the library is the way it is: render modes, styling, scripts, forms, overlays."),
+        ("How to contribute", $"{SiteInfo.Repository}/blob/main/CONTRIBUTING.md", "Issues, branches, the gallery and the checks a pull request must pass."),
+        ("Releases", $"{SiteInfo.Repository}/releases", "What changed in each version of the package."),
+        ("This site", SiteInfo.SiteRepository, "The source of the site you are reading."),
+    ];
+}
