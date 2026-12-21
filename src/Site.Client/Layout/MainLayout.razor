@@ -28,14 +28,14 @@
             <FlButton Variant="FlButtonVariant.Subtle" Href="components" class="fl-app-shell__detail">Components</FlButton>
         }
         <FlButton id="site-mode" IconEnd="FlIcons.ChevronDown" popovertarget="site-mode-menu" aria-haspopup="menu"
-                  aria-label="@($"Render mode: {_mode.Name}")">@_mode.ShortName</FlButton>
+                  aria-label="@($"Render mode: {_mode.Name}")"><span class="site-mode-label">Render mode:</span> @_mode.ShortName</FlButton>
         <FlMenu id="site-mode-menu" Label="Render mode" Align="FlAlign.End">
             <FlMenuGroup Label="Render mode" Value="@_mode.Segment">
                 @foreach (SiteMode mode in SiteMode.All)
                 {
                     if (mode != SiteMode.Server || _server)
                     {
-                        <FlMenuItem @key="mode.Segment" Choice="@mode.Segment" Href="@($"/{mode.Segment}/{_page}")" Description="@mode.Name" data-enhance-nav="false">@mode.ShortName</FlMenuItem>
+                        <FlMenuItem @key="mode.Segment" Choice="@mode.Segment" Href="@($"/{mode.Segment}/{_page}")" Description="@mode.Summary" data-enhance-nav="false">@mode.ShortName</FlMenuItem>
                     }
                 }
             </FlMenuGroup>

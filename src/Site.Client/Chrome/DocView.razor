@@ -1,5 +1,7 @@
 @* A packed document as a page: the title, the controls an agent or a reader copies the Markdown with,
    the text, and the contents of the page beside it. *@
+@inject NavigationManager Navigation
+
 <PageTitle>@Page.Title · @SiteInfo.Name</PageTitle>
 <HeadContent>
     <meta name="description" content="@Page.Lede" />
@@ -23,6 +25,17 @@
                 <PageActions Page="Page" />
             </div>
         </header>
+
+        @* The files of the public site are the same in every rendering until the page is interactive, so the note
+           goes by the base of the address, not by whether the page is interactive yet. *@
+        @if (Page.Level == "Interactive" && SiteMode.FromBase(Navigation.BaseUri) == SiteMode.Static)
+        {
+            <FlAlert Tone="FlTone.Info">
+                You are reading this page in static rendering, where this component shows its static fallback.
+                <a class="fl-link fl-link--inline" href="@($"/{SiteMode.WebAssembly.Segment}/{Page.Id}")" data-enhance-nav="false">View it in WebAssembly</a>
+                to use the examples.
+            </FlAlert>
+        }
 
         @foreach (DocSegment segment in _doc.Segments)
         {
