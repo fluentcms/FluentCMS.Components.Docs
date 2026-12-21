@@ -1,5 +1,5 @@
 // The site as an assets-only Cloudflare Worker (docs/planning/website.md, Changes of 19 December 2026).
-// "dotnet run --project src/Site -c Release -- export artifacts/site" writes the folder this file names.
+// "dotnet run --project src/Site -c Release -- export ../../artifacts/site" writes the folder this file names.
 {
   "name": "fluentcms-components-site",
   "compatibility_date": "2026-12-01",

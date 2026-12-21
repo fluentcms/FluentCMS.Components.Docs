@@ -13,8 +13,10 @@ Open `http://localhost:5210`. Every page runs in three render modes: `/static/â€
 ## Write the public site
 
 ```powershell
-dotnet run --project src/Site -c Release -- export artifacts/site
+dotnet run --project src/Site -c Release -- export ../../artifacts/site
 ```
+
+The path is read from `src/Site`, where `dotnet run` starts the site, so `../../artifacts/site` is `artifacts/site` at the root.
 
 The folder holds the static and the WebAssembly pages, the files for agents (`llms.txt`, `llms-full.txt`, `llms/`, `catalog.json`, `skill/SKILL.md`) and `sitemap.xml`. `wrangler.jsonc` describes the Cloudflare Worker that serves it at <https://components.fluentcms.com>.
 
