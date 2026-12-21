@@ -626,3 +626,10 @@
   font-size: var(--fl-font-size-s);
   line-height: var(--fl-line-height-normal);
 }
+
+/* The words before the render mode. A narrow header has no room for them, and the button keeps its name. */
+@media (max-width: 48rem) {
+  .site-mode-label {
+    display: none;
+  }
+}

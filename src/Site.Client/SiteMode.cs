@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace Site.Client;
 
-public sealed record SiteMode(string Segment, string Name, string ShortName)
+public sealed record SiteMode(string Segment, string Name, string ShortName, string Summary)
 {
-    public static readonly SiteMode Static = new("static", "Static server-side rendering", "Static");
-    public static readonly SiteMode Server = new("server", "Interactive server", "Server");
-    public static readonly SiteMode WebAssembly = new("wasm", "Interactive WebAssembly", "WebAssembly");
+    public static readonly SiteMode Static = new("static", "Static server-side rendering", "Static", "Plain HTML. No code of the page runs in the browser.");
+    public static readonly SiteMode Server = new("server", "Interactive server", "Server", "Interactive over a connection to the server.");
+    public static readonly SiteMode WebAssembly = new("wasm", "Interactive WebAssembly", "WebAssembly", "The same page, made interactive in the browser.");
 
     public static readonly IReadOnlyList<SiteMode> All = [Static, Server, WebAssembly];
 
