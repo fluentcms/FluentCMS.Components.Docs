@@ -16,7 +16,9 @@ Open `http://localhost:5210`. Every page runs in three render modes: `/static/�
 dotnet run --project src/Site -c Release -- export artifacts/site
 ```
 
-The folder holds the static and the WebAssembly pages, the files for agents (`llms.txt`, `llms-full.txt`, `llms/`, `catalog.json`, `skill/SKILL.md`) and `sitemap.xml`. `wrangler.jsonc` deploys it.
+The folder holds the static and the WebAssembly pages, the files for agents (`llms.txt`, `llms-full.txt`, `llms/`, `catalog.json`, `skill/SKILL.md`) and `sitemap.xml`. `wrangler.jsonc` describes the Cloudflare Worker that serves it at <https://components.fluentcms.com>.
+
+The **CI** workflow builds and exports the site on every pull request and deploys nothing. A push to `main`, or a manual run on `main`, also deploys it with a pinned version of Wrangler. Only the deploy job runs in the `site` environment, which may deploy from `main` alone and holds `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The token needs **Workers Scripts · Edit** on the account and **Workers Routes · Edit** on the `fluentcms.com` zone.
 
 ## Move to a new version of the package
 
