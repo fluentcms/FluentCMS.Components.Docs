@@ -1,0 +1,89 @@
+@* A packed document as a page: the title, the controls an agent or a reader copies the Markdown with,
+   the text, and the contents of the page beside it. *@
+<PageTitle>@Page.Title · @SiteInfo.Name</PageTitle>
+<HeadContent>
+    <meta name="description" content="@Page.Lede" />
+    <link rel="canonical" href="@($"{SiteInfo.Address}/static/{Page.Id}")" />
+    <link rel="alternate" type="text/markdown" href="@Page.MarkdownAddress" />
+</HeadContent>
+
+<div class="fl-app-shell__page doc">
+    <article class="doc__body">
+        <header class="fl-page-header fl-page-header--wrap">
+            <div class="fl-page-header__main">
+                <div class="fl-page-header__heading">
+                    <h1 class="fl-page-header__title" tabindex="-1">@Page.Title</h1>
+                    @if (Page.Level is not null)
+                    {
+                        <span class="fl-page-header__state"><FlBadge Tone="@LevelTone">@Page.Level</FlBadge></span>
+                    }
+                </div>
+            </div>
+            <div class="fl-page-header__actions">
+                <PageActions Page="Page" />
+            </div>
+        </header>
+
+        @foreach (DocSegment segment in _doc.Segments)
+        {
+            if (segment.Html is not null)
+            {
+                <div class="doc-prose">@((MarkupString)segment.Html)</div>
+            }
+            else if (segment.Example >= 0 && ExampleHost.Has(Key(segment)))
+            {
+                <div class="doc-example">
+                    <div class="doc-example__stage">
+                        <ExampleHost Key="@Key(segment)" />
+                    </div>
+                    <CodeBlock Code="@segment.Code" Language="@segment.Language" />
+                </div>
+            }
+            else
+            {
+                <CodeBlock Code="@segment.Code" Language="@segment.Language" />
+            }
+        }
+
+        @ChildContent
+    </article>
+
+    @if (_doc.Headings.Count > 1)
+    {
+        <nav class="doc__contents" aria-label="On this page">
+            <p class="fl-label">On this page</p>
+            <ul>
+                @foreach (DocHeading heading in _doc.Headings)
+                {
+                    <li class="@(heading.Level == 3 ? "doc__contents-sub" : null)"><a class="fl-link fl-link--quiet" href="@($"{Page.Id}#{heading.Id}")">@heading.Text</a></li>
+                }
+            </ul>
+        </nav>
+    }
+</div>
+
+@code {
+    private RenderedDoc _doc = default!;
+    private DocPage? _rendered;
+
+    [Parameter, EditorRequired] public DocPage Page { get; set; } = default!;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private FlTone LevelTone => Page.Level switch
+    {
+        "Static" => FlTone.Success,
+        "Native" => FlTone.Info,
+        _ => FlTone.Accent,
+    };
+
+    protected override void OnParametersSet()
+    {
+        if (_rendered != Page)
+        {
+            _rendered = Page;
+            _doc = MarkdownRenderer.Render(Page);
+        }
+    }
+
+    private string Key(DocSegment segment) => $"{Page.Id[(Page.Id.IndexOf('/') + 1)..]}/{segment.Example}";
+}

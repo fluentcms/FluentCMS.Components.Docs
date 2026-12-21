@@ -1,0 +1,76 @@
+# Examples of the packed reference that cannot stand alone. Each is shown as source only.
+# One key on a line: the file name of the page, then the number of the example, from 0.
+sortable-list/0   # names a type of its page
+sortable-list/3   # names a component of its page
+table/0           # names a type of its page
+table/1           # names a type of its page
+table/3           # names a type of its page
+table/4           # names a type of its page
+alert/2           # needs code of its page
+checkbox-grid/0   # needs code of its page
+checkbox-grid/1   # needs code of its page
+checkbox-grid/2   # needs code of its page
+combobox/3        # needs code of its page
+combobox/4        # needs code of its page
+command-palette/0 # needs code of its page
+command-palette/1 # needs code of its page
+command-palette/2 # needs code of its page
+dialog/0          # needs code of its page
+dialog/1          # needs code of its page
+dialog/2          # needs code of its page
+drawer/0          # needs code of its page
+drawer/1          # needs code of its page
+empty-state/2     # needs code of its page
+empty-state/3     # needs code of its page
+empty-state/4     # needs code of its page
+field/0           # needs code of its page
+field/1           # needs code of its page
+field/2           # needs code of its page
+field/3           # needs code of its page
+field/4           # needs code of its page
+field/5           # needs code of its page
+file-drop-zone/0  # needs code of its page
+file-drop-zone/1  # needs code of its page
+file-drop-zone/2  # needs code of its page
+file-drop-zone/3  # needs code of its page
+menu/0            # needs code of its page
+navigation/2      # needs code of its page
+number-input/0    # needs code of its page
+number-input/1    # needs code of its page
+number-input/2    # needs code of its page
+pagination/0      # needs code of its page
+pagination/1      # needs code of its page
+pagination/2      # needs code of its page
+popover/0         # needs code of its page
+popover/1         # needs code of its page
+problem-summary/0 # needs code of its page
+problem-summary/1 # needs code of its page
+segmented/1       # needs code of its page
+segmented/2       # needs code of its page
+segmented/3       # needs code of its page
+slider/0          # needs code of its page
+slider/1          # needs code of its page
+sortable-list/1   # needs code of its page
+sortable-list/2   # needs code of its page
+sortable-list/4   # needs code of its page
+split-button/0    # needs code of its page
+split-button/1    # needs code of its page
+table/2           # needs code of its page
+table/5           # needs code of its page
+text-area/0       # needs code of its page
+text-area/1       # needs code of its page
+text-area/2       # needs code of its page
+text-input/0      # needs code of its page
+text-input/1      # needs code of its page
+text-input/2      # needs code of its page
+toast/0           # needs code of its page
+toast/1           # needs code of its page
+tree/1            # needs code of its page
+tree/2            # needs code of its page
+app-shell/0       # a whole shell, with a main region of its own
+theme-provider/0  # a part of a host's App.razor
+theme-provider/1  # a part of a host's App.razor
+menu/2            # a part that belongs inside another component
+navigation/1      # a part that belongs inside another component
+tabs/1            # a part that belongs inside another component
+toast/2           # a part that belongs inside another component

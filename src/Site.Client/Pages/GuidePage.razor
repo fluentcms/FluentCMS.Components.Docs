@@ -1,0 +1,14 @@
+@page "/guides/{Slug}"
+
+@if (DocStore.Find($"guides/{Slug}") is { } page)
+{
+    <DocView Page="page" />
+}
+else
+{
+    <NotFound />
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+}

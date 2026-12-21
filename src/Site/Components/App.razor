@@ -1,0 +1,38 @@
+@inject NavigationManager Navigation
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    @* The path alone: the files of the public site are written from a request that did not come over HTTPS. *@
+    <base href="@(new Uri(Navigation.BaseUri).AbsolutePath)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    @* No import map: it is an inline script, which the content security policy the library is made for refuses. *@
+    <link rel="stylesheet" href="@Assets["_content/FluentCMS.Components/fluentcms-components.css"]" />
+    <link rel="stylesheet" href="@Assets["site.css"]" />
+    @* Not deferred: it sets the theme, the density and the direction a reader chose before the page is drawn. *@
+    <script src="@Assets["site.js"]"></script>
+    <HeadOutlet @rendermode="_renderMode" />
+</head>
+
+<body class="fl-root">
+    <Routes @rendermode="_renderMode" />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    private IComponentRenderMode? _renderMode;
+
+    protected override void OnInitialized()
+    {
+        // The one place where a render mode is set. The base of the address names it (Program.cs).
+        SiteMode? mode = SiteMode.FromBase(Navigation.BaseUri);
+        _renderMode = mode == SiteMode.Server ? InteractiveServer
+            : mode == SiteMode.WebAssembly ? InteractiveWebAssembly
+            : null;
+    }
+}

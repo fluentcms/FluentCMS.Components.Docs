@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Site.Client</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
+    <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
+    <NoWarn>$(NoWarn);IL2111</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentCMS.Components" GeneratePathProperty="true" />
+    <PackageReference Include="Markdig" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="FluentCmsComponentsVersion" Value="$(FluentCmsComponentsVersion)" />
+  </ItemGroup>
+
+  <!-- The site keeps no copy of the documents. It reads the Markdown the package carries, from the restored
+       package folder, and embeds it so that the WebAssembly rendering has the same text as the server's. -->
+  <Target Name="EmbedPackedDocs" BeforeTargets="PrepareResources;AssignTargetPaths">
+    <PropertyGroup>
+      <PackedDocs>$(PkgFluentCMS_Components)\docs\</PackedDocs>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(PackedDocs)components\button.md')" Text="The package FluentCMS.Components $(FluentCmsComponentsVersion) has no docs folder at $(PackedDocs)." />
+    <ItemGroup>
+      <PackedDoc Include="$(PackedDocs)**\*.md" />
+      <EmbeddedResource Include="@(PackedDoc)" LogicalName="docs/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
+      <EmbeddedResource Include="$(PkgFluentCMS_Components)\staticwebassets\fluentcms-components.css" LogicalName="fluentcms-components.css" />
+    </ItemGroup>
+  </Target>
+
+</Project>

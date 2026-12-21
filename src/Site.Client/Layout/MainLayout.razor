@@ -1,0 +1,68 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+
+@* The pages of the site sit in the app shell of the library, so the site is itself an example of it.
+   The home page has no sidebar: it passes no navigation, and the header holds the brand. *@
+<FlAppShell id="site" Navigation="@(_home ? null : _navigation)" class="@(_home ? "site site--home" : "site")"
+            data-render-mode="@_mode.Segment" data-interactive="@(RendererInfo.IsInteractive ? "true" : "false")">
+    <HeaderStart>
+        @if (_home)
+        {
+            <a class="fl-app-shell__brand" href="">
+                <FlIcon Icon="FlIcons.Layers" Size="FlSize.Large" />
+                <span>@SiteInfo.Name</span>
+            </a>
+        }
+        <FlBadge Tone="FlTone.Accent">v@(SiteInfo.Version)</FlBadge>
+    </HeaderStart>
+    <HeaderCenter>
+        <form role="search" method="get" action="find" id="site-search">
+            <FlTextInput Type="FlTextInputType.Search" Icon="FlIcons.Search" name="q" id="site-search-input" @bind-Value="_search"
+                         placeholder="Find a component or a guide…" aria-label="Find a component or a guide" />
+        </form>
+    </HeaderCenter>
+    <HeaderEnd>
+        @if (_home)
+        {
+            <FlButton Variant="FlButtonVariant.Subtle" Href="guides/setting-up-a-host" class="fl-app-shell__detail">Docs</FlButton>
+            <FlButton Variant="FlButtonVariant.Subtle" Href="components" class="fl-app-shell__detail">Components</FlButton>
+        }
+        <FlButton id="site-mode" IconEnd="FlIcons.ChevronDown" popovertarget="site-mode-menu" aria-haspopup="menu"
+                  aria-label="@($"Render mode: {_mode.Name}")">@_mode.ShortName</FlButton>
+        <FlMenu id="site-mode-menu" Label="Render mode" Align="FlAlign.End">
+            <FlMenuGroup Label="Render mode" Value="@_mode.Segment">
+                @foreach (SiteMode mode in SiteMode.All)
+                {
+                    if (mode != SiteMode.Server || _server)
+                    {
+                        <FlMenuItem @key="mode.Segment" Choice="@mode.Segment" Href="@($"/{mode.Segment}/{_page}")" Description="@mode.Name" data-enhance-nav="false">@mode.ShortName</FlMenuItem>
+                    }
+                }
+            </FlMenuGroup>
+        </FlMenu>
+        <FlButton Variant="FlButtonVariant.Subtle" IconOnly Icon="FlIcons.Sun" Label="Theme" data-site-cycle="theme" />
+        <FlButton Variant="FlButtonVariant.Subtle" IconOnly Icon="FlIcons.Rows3" Label="Density" data-site-cycle="density" class="fl-app-shell__detail" />
+        <FlButton Variant="FlButtonVariant.Subtle" IconOnly Icon="FlIcons.Languages" Label="Direction" data-site-cycle="dir" class="fl-app-shell__detail" />
+        <FlButton Variant="FlButtonVariant.Subtle" IconOnly Icon="FlIcons.Code" Label="Source on GitHub" Href="@SiteInfo.Repository" />
+    </HeaderEnd>
+    <ChildContent>
+        @Body
+    </ChildContent>
+</FlAppShell>
+
+@code {
+    private SiteMode _mode = default!;
+    private string _page = "";
+    private string _search = "";
+    private bool _home;
+    private bool _server;
+    private RenderFragment _navigation = @<SiteNavigation />;
+
+    protected override void OnParametersSet()
+    {
+        _mode = SiteMode.Of(AssignedRenderMode);
+        _server = SiteMode.ServerAvailable(Navigation.BaseUri);
+        _page = Navigation.ToBaseRelativePath(new Uri(Navigation.Uri).GetLeftPart(UriPartial.Path)).TrimEnd('/');
+        _home = _page.Length == 0;
+    }
+}

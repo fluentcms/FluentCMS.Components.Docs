@@ -1,0 +1,44 @@
+@page "/foundations/icons"
+@using System.Diagnostics.CodeAnalysis
+@using System.Reflection
+
+<PageTitle>Icons · @SiteInfo.Name</PageTitle>
+<HeadContent><link rel="canonical" href="@($"{SiteInfo.Address}/static/foundations/icons")" /></HeadContent>
+
+<div class="fl-app-shell__page fl-stack fl-stack--gap-6">
+    <header class="fl-page-header">
+        <div class="fl-page-header__main">
+            <div class="fl-page-header__heading">
+                <h1 class="fl-page-header__title" tabindex="-1">Icons</h1>
+                <span class="fl-page-header__count">@s_icons.Length</span>
+            </div>
+            <p class="fl-page-header__subtitle">The set the package carries. Press an icon to copy its name as it is written in Razor. How an icon is used is on the page of the <a class="fl-link fl-link--inline" href="components/icon">Icon</a>.</p>
+        </div>
+    </header>
+
+    <CodeBlock Language="razor" Code="@("<FlIcon Icon=\"FlIcons.Search\" />")" />
+
+    <ul class="site-icons" role="list">
+        @foreach ((string name, FlIconDefinition icon) in s_icons)
+        {
+            <li @key="name">
+                <button type="button" class="site-icons__item" data-copy-text="FlIcons.@name" aria-label="Copy FlIcons.@name">
+                    <FlIcon Icon="icon" Size="FlSize.Large" />
+                    <span>@name</span>
+                </button>
+            </li>
+        }
+    </ul>
+</div>
+
+@code {
+    private static readonly (string Name, FlIconDefinition Icon)[] s_icons = Load();
+
+    // The page lists every icon, so none of them may be trimmed away.
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, typeof(FlIcons))]
+    private static (string, FlIconDefinition)[] Load() =>
+        [.. typeof(FlIcons).GetProperties(BindingFlags.Public | BindingFlags.Static)
+            .Where(property => property.PropertyType == typeof(FlIconDefinition))
+            .Select(property => (property.Name, (FlIconDefinition)property.GetValue(null)!))
+            .OrderBy(item => item.Name, StringComparer.Ordinal)];
+}

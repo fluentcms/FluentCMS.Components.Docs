@@ -1,0 +1,13 @@
+<FlField Label="Assignee">
+    <FlCombobox Options="Members" @bind-Value="_assignee" Placeholder="Choose a member" Clearable />
+</FlField>
+
+@code {
+    private string? _assignee = "jonas";
+    private static readonly FlComboboxOption[] Members =
+    [
+        new("ada", "Ada Lindqvist") { Note = "Owner" },
+        new("jonas", "Jonas Weber") { Note = "Member" },
+        new("tomas", "Tomas Berg") { Note = "Member", Disabled = true },
+    ];
+}

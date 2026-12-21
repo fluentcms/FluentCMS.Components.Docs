@@ -1,0 +1,21 @@
+<ul class="site-tiles" role="list">
+    @foreach (DocPage doc in Pages)
+    {
+        <li @key="doc.Id">
+            <FlCard Href="@doc.Id">
+                <span class="site-tiles__title">
+                    <strong>@doc.Title</strong>
+                    @if (doc.Level is not null)
+                    {
+                        <FlBadge Tone="@(doc.Level == "Static" ? FlTone.Success : doc.Level == "Native" ? FlTone.Info : FlTone.Accent)">@doc.Level</FlBadge>
+                    }
+                </span>
+                <span class="site-tiles__text">@doc.Lede</span>
+            </FlCard>
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<DocPage> Pages { get; set; } = [];
+}

@@ -1,0 +1,9 @@
+<FlTabs Label="Project" @bind-Value="view">
+    <FlTab Value="overview" Text="Overview">The overview of the project</FlTab>
+    <FlTab Value="members" Text="Members">The members of the project</FlTab>
+    <FlTab Value="billing" Text="Billing" Disabled>Billing</FlTab>
+</FlTabs>
+
+@code {
+    private string? view = "overview";
+}

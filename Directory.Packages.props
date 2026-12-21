@@ -1,0 +1,17 @@
+<Project>
+
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <AspNetCorePatchVersion>10.0.16</AspNetCorePatchVersion>
+    <!-- The one exact version of the library the site documents (docs/planning/website.md, Two repositories). -->
+    <FluentCmsComponentsVersion>1.2.0</FluentCmsComponentsVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="FluentCMS.Components" Version="[$(FluentCmsComponentsVersion)]" />
+    <PackageVersion Include="Markdig" Version="1.8.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="$(AspNetCorePatchVersion)" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="$(AspNetCorePatchVersion)" />
+  </ItemGroup>
+
+</Project>

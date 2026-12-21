@@ -1,0 +1,42 @@
+<FlNavigation id="site-nav" Label="Documentation" BrandHref="">
+    <Brand>
+        <FlIcon Icon="FlIcons.Layers" Size="FlSize.Large" class="fl-navigation__logo" />
+        <span class="fl-navigation__name">@SiteInfo.Name</span>
+    </Brand>
+    <ChildContent>
+        <FlNavigationSection Title="Get started" id="site-nav-start">
+            @foreach (DocPage guide in DocStore.Guides("Get started"))
+            {
+                <FlNavigationLink @key="guide.Id" Text="@guide.Title" Href="@guide.Id" />
+            }
+            <FlNavigationLink Text="Use with AI" Href="ai" Icon="FlIcons.Bot" />
+        </FlNavigationSection>
+        <FlNavigationSection Title="Components" id="site-nav-components">
+            <FlNavigationLink Text="All components" Href="components" Icon="FlIcons.LayoutGrid" />
+            @foreach (string group in DocStore.ComponentGroups)
+            {
+                <FlNavigationLink @key="group" Text="@group" id="@($"site-nav-{group.ToLowerInvariant()}")">
+                    @foreach (DocPage doc in DocStore.Components.Where(item => item.Group == group))
+                    {
+                        <FlNavigationLink @key="doc.Id" Text="@doc.Title" Href="@doc.Id" />
+                    }
+                </FlNavigationLink>
+            }
+        </FlNavigationSection>
+        <FlNavigationSection Title="Patterns" id="site-nav-patterns">
+            @foreach (DocPage guide in DocStore.Guides("Patterns"))
+            {
+                <FlNavigationLink @key="guide.Id" Text="@guide.Title" Href="@guide.Id" />
+            }
+        </FlNavigationSection>
+        <FlNavigationSection Title="Foundations" id="site-nav-foundations">
+            <FlNavigationLink Text="Tokens" Href="foundations/tokens" />
+            <FlNavigationLink Text="Icons" Href="foundations/icons" />
+            <FlNavigationLink Text="Accessibility" Href="foundations/accessibility" />
+        </FlNavigationSection>
+        <FlNavigationSection Title="More" id="site-nav-more">
+            <FlNavigationLink Text="Screens" Href="screens" Icon="FlIcons.LayoutDashboard" />
+            <FlNavigationLink Text="Contribute" Href="contribute" Icon="FlIcons.Users" />
+        </FlNavigationSection>
+    </ChildContent>
+</FlNavigation>

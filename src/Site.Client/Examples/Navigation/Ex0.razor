@@ -1,0 +1,16 @@
+<FlNavigation Label="Main" BrandHref="/">
+    <Brand>
+        <FlIcon Icon="FlIcons.Layers" Size="FlSize.Large" class="fl-navigation__logo" />
+        <span class="fl-navigation__name" dir="auto">Northwind</span>
+    </Brand>
+    <ChildContent>
+        <FlNavigationSection Title="Workspace" id="nav-work">
+            <FlNavigationLink Text="Projects" Href="/projects" Icon="FlIcons.Folder" Count="128" />
+            <FlNavigationLink Text="Settings" Icon="FlIcons.Settings">
+                <FlNavigationLink Text="General" Href="/settings" />
+                <FlNavigationLink Text="Roles" Href="/settings/roles" Match="FlNavigationMatch.Prefix" />
+            </FlNavigationLink>
+            <FlNavigationLink Text="Audit log" Disabled Icon="FlIcons.History" />
+        </FlNavigationSection>
+    </ChildContent>
+</FlNavigation>

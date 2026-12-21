@@ -1,0 +1,7 @@
+<FlSegmented @bind-Value="period" Options="periods" aria-label="Period" />
+
+@code {
+    private string? period = "week";
+    private static readonly FlSegmentedOption[] periods =
+        [new("day", "Day"), new("week", "Week"), new("month", "Month")];
+}

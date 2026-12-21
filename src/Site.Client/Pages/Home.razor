@@ -1,0 +1,157 @@
+@page "/"
+
+<PageTitle>@SiteInfo.Name · Blazor components for admin interfaces</PageTitle>
+<HeadContent>
+    <meta name="description" content="Blazor components for admin interfaces. Static server-side rendering first, accessible, themeable, and documented for people and for coding agents." />
+    <link rel="canonical" href="@($"{SiteInfo.Address}/static/")" />
+</HeadContent>
+
+<div class="home">
+    <section class="home-hero" aria-labelledby="home-title">
+        <div class="home-hero__text">
+            <p class="home-eyebrow"><FlBadge Tone="FlTone.Accent" Icon="FlIcons.Sparkles">Version @SiteInfo.Version</FlBadge> <span>MIT · .NET 10 · Blazor</span></p>
+            <h1 id="home-title" tabindex="-1">Admin components for Blazor that work before any code runs.</h1>
+            <p class="home-lede">@_components.Count components and a set of CSS patterns for the screens of an admin. Each one says what it does in static server-side rendering, and what an interactive mode adds. One stylesheet, one small script, no utility classes.</p>
+            <div class="fl-cluster">
+                <FlButton Variant="FlButtonVariant.Primary" Size="FlSize.Large" Href="guides/setting-up-a-host" IconEnd="FlIcons.ArrowRight" DirectionalIcon>Get started</FlButton>
+                <FlButton Size="FlSize.Large" Href="components" Icon="FlIcons.LayoutGrid">Browse components</FlButton>
+            </div>
+            <div class="home-install">
+                <code>@SiteInfo.InstallCommand</code>
+                <button type="button" class="fl-button fl-button--subtle fl-button--s" data-copy-text="@SiteInfo.InstallCommand">Copy</button>
+            </div>
+        </div>
+        <div class="home-hero__stage" aria-label="Live components">
+            <div class="home-specimen home-specimen--wide"><ExampleHost Key="tabs/0" /></div>
+            <div class="home-specimen"><div class="fl-cluster"><ExampleHost Key="button/0" /></div></div>
+            <div class="home-specimen"><div class="fl-cluster"><ExampleHost Key="badge/0" /></div></div>
+            <div class="home-specimen home-specimen--wide"><ExampleHost Key="alert/0" /></div>
+            <div class="home-specimen home-specimen--wide"><ExampleHost Key="segmented/0" /></div>
+            <div class="home-specimen home-specimen--wide"><div class="fl-stack"><ExampleHost Key="progress/0" /></div></div>
+        </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-levels">
+        <h2 id="home-levels">Every component says where it runs</h2>
+        <p class="home-section__lede">A level is a promise about what works with no code in the browser. You read it on the page of a component before you choose a render mode.</p>
+        <ul class="site-tiles" role="list">
+            <li><FlCard Title="Static" HeadingLevel="3">
+                <Status><FlBadge Tone="FlTone.Success">@Count("Static") components</FlBadge></Status>
+                <ChildContent><p class="fl-help">Markup and CSS. It works fully with no code running: a link, a form, a native control.</p></ChildContent>
+            </FlCard></li>
+            <li><FlCard Title="Native" HeadingLevel="3">
+                <Status><FlBadge Tone="FlTone.Info">@Count("Native") components</FlBadge></Status>
+                <ChildContent><p class="fl-help">Native elements and the script of the package: dialogs, popovers, menus. It works in static server-side rendering.</p></ChildContent>
+            </FlCard></li>
+            <li><FlCard Title="Interactive" HeadingLevel="3">
+                <Status><FlBadge Tone="FlTone.Accent">@Count("Interactive") components</FlBadge></Status>
+                <ChildContent><p class="fl-help">Needs an interactive render mode. Its page has a static fallback, so the screen still does its work without one.</p></ChildContent>
+            </FlCard></li>
+        </ul>
+        <p class="fl-help">This site is the proof: you are reading it in the <strong>@_mode.Name</strong> mode. Use the mode menu in the header to load the same page in another.</p>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-why">
+        <h2 id="home-why">Made for the screens of an admin</h2>
+        <ul class="home-features" role="list">
+            @foreach ((FlIconDefinition icon, string title, string text, string href, string link) in s_features)
+            {
+                <li>
+                    <span class="home-features__icon"><FlIcon Icon="icon" Size="FlSize.Large" /></span>
+                    <h3>@title</h3>
+                    <p>@text</p>
+                    <a class="fl-link fl-link--standalone" href="@href">@link</a>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="home-section home-band" aria-labelledby="home-theme">
+        <div>
+            <h2 id="home-theme">Change it while you read</h2>
+            <p class="home-section__lede">This page is drawn by the library's own tokens. Switch the theme, the density or the direction, and every component on the site follows.</p>
+        </div>
+        <div class="fl-stack fl-stack--gap-3">
+            <div class="fl-cluster" role="group" aria-label="Theme">
+                <button type="button" class="fl-button" data-site-set="theme:light">Light</button>
+                <button type="button" class="fl-button" data-site-set="theme:dark">Dark</button>
+                <button type="button" class="fl-button" data-site-set="theme:auto">System</button>
+            </div>
+            <div class="fl-cluster" role="group" aria-label="Density">
+                <button type="button" class="fl-button" data-site-set="density:comfortable">Comfortable</button>
+                <button type="button" class="fl-button" data-site-set="density:compact">Compact</button>
+            </div>
+            <div class="fl-cluster" role="group" aria-label="Direction">
+                <button type="button" class="fl-button" data-site-set="dir:ltr">Left to right</button>
+                <button type="button" class="fl-button" data-site-set="dir:rtl">Right to left</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-components">
+        <h2 id="home-components">@_components.Count components, in seven groups</h2>
+        <ul class="home-groups" role="list">
+            @foreach (string group in DocStore.ComponentGroups)
+            {
+                <li>
+                    <h3>@group</h3>
+                    <ul role="list">
+                        @foreach (DocPage doc in _components.Where(item => item.Group == group))
+                        {
+                            <li><a class="fl-link fl-link--quiet" href="@doc.Id">@doc.Title</a></li>
+                        }
+                    </ul>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="home-section home-band" aria-labelledby="home-agents">
+        <div>
+            <h2 id="home-agents">Documented for coding agents too</h2>
+            <p class="home-section__lede">Every page of this site is a Markdown file an agent can fetch, and the package carries the same files in its <code>docs/</code> folder. No guessing a parameter from an old model.</p>
+            <div class="fl-cluster">
+                <FlButton Href="ai" Icon="FlIcons.Bot">Use with AI</FlButton>
+                <FlButton Variant="FlButtonVariant.Subtle" Href="/llms.txt" data-enhance-nav="false">llms.txt</FlButton>
+                <FlButton Variant="FlButtonVariant.Subtle" Href="/skill/SKILL.md" data-enhance-nav="false">Agent skill</FlButton>
+            </div>
+        </div>
+        <CodeBlock Language="text" Code="@s_prompt" />
+    </section>
+
+    <section class="home-section" aria-labelledby="home-not">
+        <h2 id="home-not">What it does not contain</h2>
+        <p class="home-section__lede">Charts, a scheduler, a rich text editor, a page layout system, a utility-class framework, a form validation framework, and CMS field editors. The library is the controls and the frame of an admin, and it says no to the rest.</p>
+        <div class="fl-cluster">
+            <FlButton Href="screens" Icon="FlIcons.LayoutDashboard">See the sample screens</FlButton>
+            <FlButton Variant="FlButtonVariant.Subtle" Href="@SiteInfo.Repository" IconEnd="FlIcons.ExternalLink">GitHub</FlButton>
+            <FlButton Variant="FlButtonVariant.Subtle" Href="@SiteInfo.Package" IconEnd="FlIcons.ExternalLink">NuGet</FlButton>
+        </div>
+    </section>
+
+    <footer class="home-footer">
+        <p>@SiteInfo.Name @SiteInfo.Version · MIT licence · Built with the components it documents.</p>
+    </footer>
+</div>
+
+@code {
+    private static readonly List<DocPage> _components = [.. DocStore.Components];
+    private SiteMode _mode = default!;
+
+    private static readonly (FlIconDefinition, string, string, string, string)[] s_features =
+    [
+        (FlIcons.Server, "Static first", "Links, forms and native controls do the work. A page of settings saves with no WebAssembly and no circuit.", "guides/render-modes", "Render modes"),
+        (FlIcons.Shield, "Accessible by contract", "WCAG 2.2 AA, a keyboard path for every control, right to left, reduced motion and forced colours. Each page lists its keys and ARIA.", "foundations/accessibility", "Accessibility"),
+        (FlIcons.SlidersHorizontal, "Tokens, not overrides", "Light, dark and two densities from custom properties. Theme a product by setting tokens, not by fighting selectors.", "guides/theming", "Theming"),
+        (FlIcons.Rows3, "CSS patterns for layout", "Stack, cluster, page header, toolbar and tile grid are classes on plain HTML. No wrapper components and no utility classes.", "guides/css-patterns", "CSS patterns"),
+        (FlIcons.Lock, "Strict content security policy", "No inline script and no inline style. The one script of the package loads as a module.", "guides/setting-up-a-host", "Setting up a host"),
+        (FlIcons.FileText, "Forms that post", "Fields carry labels, help and errors, and work with a plain form post as well as with an edit form.", "guides/forms", "Forms"),
+    ];
+
+    private static readonly string s_prompt =
+        $"Read {SiteInfo.Address}/llms.txt, then build a settings page\nwith FluentCMS.Components {SiteInfo.Version}: a page header, a card with\nthree fields, and a primary Save button. Static rendering only.";
+
+    protected override void OnParametersSet() => _mode = SiteMode.Of(AssignedRenderMode);
+
+    private static int Count(string level) => _components.Count(item => item.Level == level);
+}

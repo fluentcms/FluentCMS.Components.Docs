@@ -1,0 +1,38 @@
+@page "/foundations/accessibility"
+
+<PageTitle>Accessibility · @SiteInfo.Name</PageTitle>
+<HeadContent><link rel="canonical" href="@($"{SiteInfo.Address}/static/foundations/accessibility")" /></HeadContent>
+
+<div class="fl-app-shell__page doc">
+    <article class="doc__body">
+        <header class="fl-page-header">
+            <div class="fl-page-header__main">
+                <div class="fl-page-header__heading"><h1 class="fl-page-header__title" tabindex="-1">Accessibility</h1></div>
+                <p class="fl-page-header__subtitle">The rules the library keeps, and what it does not claim.</p>
+            </div>
+        </header>
+        <div class="doc-prose">
+            <h2 id="rules">The rules</h2>
+            <ul>
+                <li><strong>WCAG 2.2, level AA.</strong> The target of every component and pattern.</li>
+                <li><strong>Native elements first.</strong> A button is a <code>button</code>, a dialog is a <code>dialog</code>, a choice is a native input. ARIA is added where no element says it.</li>
+                <li><strong>Keyboard.</strong> Every control is reached and used with the keyboard. The page of a component lists its keys under <em>Keyboard and ARIA</em>.</li>
+                <li><strong>Focus.</strong> One focus ring, from the tokens, on every control. A pointer target is at least 24 by 24 CSS pixels.</li>
+                <li><strong>Right to left.</strong> Layout uses logical properties. A directional icon turns; a value in the other direction keeps its own.</li>
+                <li><strong>Reduced motion.</strong> Motion is short and stops where the reader asked for less.</li>
+                <li><strong>Forced colours.</strong> State is not carried by colour alone, so it survives a forced palette.</li>
+                <li><strong>Contrast.</strong> The colour tokens meet AA in the light and the dark theme. A theme of your own must keep it.</li>
+                <li><strong>Reflow.</strong> A screen works at 320 CSS pixels with no scroll in two directions.</li>
+            </ul>
+            <h2 id="keys">Keys, by component</h2>
+            <ul>
+                @foreach (DocPage doc in DocStore.Components)
+                {
+                    <li><a href="@($"{doc.Id}#keyboard-and-aria")">@doc.Title</a></li>
+                }
+            </ul>
+            <h2 id="not">What is not claimed</h2>
+            <p>The components are tested with automated checks and by keyboard in Chromium, Firefox and WebKit. That is not a certificate. Test your own screens with the assistive technology your readers use: the library gives you correct parts, and a page can still put them together wrongly.</p>
+        </div>
+    </article>
+</div>

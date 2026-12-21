@@ -1,0 +1,17 @@
+<FlButton popovertarget="view" aria-haspopup="menu">View</FlButton>
+<FlMenu id="view" Label="View">
+    <FlMenuGroup Label="Columns">
+        <FlMenuItem Checked="true" Disabled>Name</FlMenuItem>
+        <FlMenuItem @bind-Checked="_owner">Owner</FlMenuItem>
+    </FlMenuGroup>
+    <FlMenuSeparator />
+    <FlMenuGroup Label="Density" @bind-Value="_density">
+        <FlMenuItem Choice="comfortable">Comfortable</FlMenuItem>
+        <FlMenuItem Choice="compact">Compact</FlMenuItem>
+    </FlMenuGroup>
+</FlMenu>
+
+@code {
+    private bool _owner = true;
+    private string? _density = "comfortable";
+}

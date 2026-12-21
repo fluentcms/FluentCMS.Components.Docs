@@ -1,0 +1,9 @@
+<form role="search" aria-label="Projects" method="get" action="projects">
+    <FlTextInput Type="FlTextInputType.Search" Icon="FlIcons.Search" Clearable @bind-Value="Query" name="q"
+                 placeholder="Search projects" aria-label="Search projects" />
+    <FlButton Type="FlButtonType.Submit">Search</FlButton>
+</form>
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")] private string? Query { get; set; }
+}

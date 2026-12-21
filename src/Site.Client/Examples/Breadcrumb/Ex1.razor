@@ -1,0 +1,13 @@
+<FlBreadcrumb Label="Path of the file" MaxItems="3" Items="levels" />
+
+@code {
+    private static readonly FlBreadcrumbItem[] levels =
+    [
+        new("Northwind", "/"),
+        new("Files", "/files"),
+        new("Marketing", "/files/marketing"),
+        new("Campaigns", "/files/marketing/campaigns"),
+        new("Spring launch", "/files/marketing/campaigns/spring"),
+        new("Brand guidelines.pdf"),
+    ];
+}

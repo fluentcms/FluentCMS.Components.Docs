@@ -1,0 +1,27 @@
+@page "/components"
+
+<PageTitle>Components · @SiteInfo.Name</PageTitle>
+<HeadContent>
+    <meta name="description" content="Every component of FluentCMS Components, by group, with its level and what it is for." />
+    <link rel="canonical" href="@($"{SiteInfo.Address}/static/components")" />
+</HeadContent>
+
+<div class="fl-app-shell__page fl-stack fl-stack--gap-8">
+    <header class="fl-page-header">
+        <div class="fl-page-header__main">
+            <div class="fl-page-header__heading">
+                <h1 class="fl-page-header__title" tabindex="-1">Components</h1>
+                <span class="fl-page-header__count">@DocStore.Components.Count()</span>
+            </div>
+            <p class="fl-page-header__subtitle">Each page says what the component is for, shows it live, and lists its parameters, keys and classes.</p>
+        </div>
+    </header>
+
+    @foreach (string group in DocStore.ComponentGroups)
+    {
+        <section class="fl-stack fl-stack--gap-3" aria-labelledby="@($"group-{group}")">
+            <h2 class="site-heading" id="@($"group-{group}")">@group</h2>
+            <ComponentTiles Pages="DocStore.Components.Where(page => page.Group == group)" />
+        </section>
+    }
+</div>
