@@ -1,0 +1,10 @@
+<FlField Label="Email" Error="@EmailError" Help="Used for sign-in and for notifications.">
+    <FlTextInput Type="FlTextInputType.Email" @bind-Value="email" />
+</FlField>
+
+@code {
+    private string? email = "name@example";
+
+    private string? EmailError => email?.Split('@') is [_, var domain] && domain.Contains('.')
+        ? null : "Enter an address with a domain, such as name@example.com.";
+}

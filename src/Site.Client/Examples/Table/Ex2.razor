@@ -1,0 +1,17 @@
+<FlTable Label="Reviews to link" Rows="reviews" RowId="@(row => row.Id)" Columns="columns"
+         SelectionName="linked" SelectionTitle="Chosen" SelectionLabel="@(row => $"Choose {row.Title}")"
+         SelectedIds="linked" SelectedIdsChanged="Link" />
+
+@code {
+    private readonly Review[] reviews = [new("rv-42", "Harbor access review"), new("rv-17", "Archive retention review"), new("rv-63", "Field audit")];
+    private readonly IReadOnlyList<FlColumn<Review>> columns = [new("title", "Title", row => @<text>@row.Title</text>) { RowHeader = true }];
+    private IReadOnlyList<string> linked = ["rv-17"];
+
+    // The relation holds two reviews at most: a third is refused, and the table puts its checkbox back.
+    private void Link(IReadOnlyList<string> ids)
+    {
+        if (ids.Count <= 2) linked = ids;
+    }
+
+    private sealed record Review(string Id, string Title);
+}

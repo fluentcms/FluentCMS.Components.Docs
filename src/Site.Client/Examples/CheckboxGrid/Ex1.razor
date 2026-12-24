@@ -1,0 +1,10 @@
+<form method="post" action="/settings/notifications">
+    <FlCheckboxGrid Label="Notifications" RowTitle="Event" Rows="events" Columns="channels"
+                    name="notify" Value="saved" ValueExpression="() => saved" />
+</form>
+
+@code {
+    private readonly IReadOnlyList<string> saved = ["mention:email", "mention:app"];
+    private readonly FlCheckboxGridItem[] events = [new("comment", "New comment"), new("mention", "Mention"), new("review", "Review requested")];
+    private readonly FlCheckboxGridItem[] channels = [new("email", "Email"), new("app", "In the app"), new("digest", "Weekly digest")];
+}

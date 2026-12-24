@@ -1,0 +1,25 @@
+<FlTable Label="Audit events" Rows="events" RowId="@(e => e.Id)" Columns="columns" />
+<FlPagination Label="Audit event pages" Page="page" PageSize="10" TotalItems="total" PageHref="PageUrl" />
+
+@code {
+    private readonly IReadOnlyList<FlColumn<AuditEvent>> columns =
+    [
+        new("position", "Position", e => @<text>@e.Position.ToString("N0")</text>) { RowHeader = true, Numeric = true },
+        new("event", "Event", e => @<text>@e.Id</text>),
+    ];
+    private AuditEvent[] events = [];
+    private long page = 214_748_365;
+    private long total = 3_000_000_000;
+    private string level = "warning";
+
+    protected override void OnInitialized()
+    {
+        // The ten rows of this page fall on both sides of Int32.MaxValue.
+        long first = (page - 1) * 10 + 1;
+        events = [.. Enumerable.Range(0, 10).Select(offset => new AuditEvent($"ev-{first + offset}", first + offset))];
+    }
+
+    private string PageUrl(long number) => $"events?level={level}&page={number}";
+
+    private sealed record AuditEvent(string Id, long Position);
+}

@@ -1,0 +1,7 @@
+<FlSlider @bind-Value="volume" aria-label="Volume" />
+<FlSlider @bind-Value="opacity" Min="0" Max="1" Step="0.05m" aria-label="Opacity" ValueText="@($"{opacity * 100:0} per cent")" />
+
+@code {
+    private int volume = 40;
+    private decimal opacity = 0.8m;
+}

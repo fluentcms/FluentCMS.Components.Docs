@@ -1,0 +1,15 @@
+<FlButton command="show-modal" commandfor="api-key">Create an API key</FlButton>
+
+<FlDialog id="api-key" RequireAction Size="FlSize.Small" Title="Copy your new API key"
+          Description="This key is shown once. Store it somewhere safe before you close this dialog.">
+    <ChildContent>
+        <p><code>@_key</code></p>
+    </ChildContent>
+    <Footer>
+        <FlButton Variant="FlButtonVariant.Primary" autofocus command="close" commandfor="api-key">Done</FlButton>
+    </Footer>
+</FlDialog>
+
+@code {
+    private string _key = "sample-key-0000-0000-0000";
+}

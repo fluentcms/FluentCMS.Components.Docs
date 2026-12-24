@@ -1,0 +1,10 @@
+<FlField Label="Recovery codes" Help="Each code works once.">
+    <FlTextArea Value="@codes" ValueExpression="() => codes" Rows="4" ReadOnly Mono Secret Copyable />
+</FlField>
+
+@* Once on the page or in its layout: it announces the result of Copy in an interactive mode. *@
+<FlToastRegion />
+
+@code {
+    private readonly string codes = "4F7K-Q2MZ\n9XTR-8C3D\nH6WB-1PLE\nZ5NV-7GYA";
+}

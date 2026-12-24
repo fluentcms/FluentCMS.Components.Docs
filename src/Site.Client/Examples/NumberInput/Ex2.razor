@@ -1,0 +1,30 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm EditContext="editContext" FormName="plan" OnValidSubmit="Save">
+    <DataAnnotationsValidator />
+    <FlField Label="Seats" Required Help="Up to 20 on your plan.">
+        <FlNumberInput @bind-Value="Plan!.Seats" Min="1" Max="50" />
+    </FlField>
+    <FlField Label="Daily limit" Help="Leave blank for no limit.">
+        <FlNumberInput @bind-Value="Plan!.Limit" Min="0" />
+    </FlField>
+    <FlButton Type="FlButtonType.Submit">Save</FlButton>
+</EditForm>
+<p role="status">@saved</p>
+
+@code {
+    [SupplyParameterFromForm(FormName = "plan")] private PlanSettings? Plan { get; set; }
+    private EditContext editContext = default!;
+    private string? saved;
+
+    protected override void OnInitialized() =>
+        editContext = new EditContext(Plan ??= new()) { ShouldUseFieldIdentifiers = true };
+
+    private void Save() => saved = $"Saved {Plan!.Seats} seats, daily limit {Plan.Limit?.ToString() ?? "none"}.";
+
+    public sealed class PlanSettings
+    {
+        [Range(1, 20, ErrorMessage = "Your plan allows from 1 to 20 seats.")] public int Seats { get; set; } = 5;
+        public int? Limit { get; set; }
+    }
+}

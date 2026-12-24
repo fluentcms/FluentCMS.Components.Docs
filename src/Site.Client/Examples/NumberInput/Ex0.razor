@@ -1,0 +1,9 @@
+<FlNumberInput @bind-Value="quantity" Min="0" Max="99" aria-label="Quantity" />
+<FlNumberInput @bind-Value="weight" Min="0" Step="0.5m" Suffix="kg" aria-label="Weight" />
+<FlNumberInput @bind-Value="price" Step="0.01m" Prefix="USD" AlignEnd aria-label="Price" />
+
+@code {
+    private int quantity = 12;
+    private decimal weight = 12.5m;
+    private decimal price = 240.00m;
+}

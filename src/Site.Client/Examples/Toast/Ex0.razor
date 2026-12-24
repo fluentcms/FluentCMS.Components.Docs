@@ -1,0 +1,28 @@
+@inject IFlToastService Toasts
+
+<p>Projects: @string.Join(", ", _projects)</p>
+<FlButton Disabled="@(!RendererInfo.IsInteractive || _projects.Count == 0)" OnClick="Delete">Delete</FlButton>
+<FlButton Disabled="@(!RendererInfo.IsInteractive)" OnClick="Failed">Save without a connection</FlButton>
+
+@code {
+    private readonly List<string> _projects = ["Website", "Handbook"];
+
+    private void Delete()
+    {
+        string project = _projects[^1];
+        _projects.Remove(project);
+        Toasts.Show(new FlToastMessage
+        {
+            Title = "Project deleted",
+            ActionLabel = "Undo",
+            OnAction = EventCallback.Factory.Create(this, () => _projects.Add(project)),
+        });
+    }
+
+    private void Failed() => Toasts.Show(new FlToastMessage
+    {
+        Title = "The changes were not saved",
+        Text = "The connection was lost. What you typed is still in the form.",
+        Tone = FlTone.Danger,
+    });
+}

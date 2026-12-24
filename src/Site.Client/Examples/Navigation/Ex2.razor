@@ -1,0 +1,20 @@
+<FlNavigation Label="Main" Collapsed="collapsed" CollapsedChanged="value => collapsed = value">
+    <ChildContent>
+        <FlNavigationSection>
+            <FlNavigationLink Text="Projects" Href="/projects" Icon="FlIcons.Folder" />
+            <FlNavigationLink Text="Settings" Icon="FlIcons.Settings">
+                <FlNavigationLink Text="General" Href="/settings" />
+                <FlNavigationLink Text="Roles" Href="/settings/roles" />
+            </FlNavigationLink>
+        </FlNavigationSection>
+    </ChildContent>
+    <Footer>
+        <FlButton Variant="FlButtonVariant.Subtle" IconOnly Icon="FlIcons.PanelLeft" DirectionalIcon
+                  Label="Collapse sidebar" aria-expanded="@(collapsed ? "false" : "true")"
+                  OnClick="() => collapsed = !collapsed" />
+    </Footer>
+</FlNavigation>
+
+@code {
+    private bool collapsed;
+}

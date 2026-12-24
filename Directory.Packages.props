@@ -4,7 +4,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <AspNetCorePatchVersion>10.0.16</AspNetCorePatchVersion>
     <!-- The one exact version of the library the site documents (docs/planning/website.md, Two repositories). -->
-    <FluentCmsComponentsVersion>1.2.0</FluentCmsComponentsVersion>
+    <FluentCmsComponentsVersion>1.2.1</FluentCmsComponentsVersion>
   </PropertyGroup>
 
   <ItemGroup>

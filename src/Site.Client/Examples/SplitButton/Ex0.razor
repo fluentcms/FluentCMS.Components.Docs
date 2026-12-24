@@ -1,0 +1,18 @@
+<FlSplitButton ToggleLabel="More ways to save" OnClick="Save">
+    <ChildContent>Save</ChildContent>
+    <Menu>
+        <FlMenuItem Icon="FlIcons.Copy" OnClick="SaveCopy">Save as a copy</FlMenuItem>
+        <FlMenuSeparator />
+        <FlMenuItem Icon="FlIcons.Undo2" Danger OnClick="Discard">Discard changes</FlMenuItem>
+    </Menu>
+</FlSplitButton>
+<p role="status">Saved: @_saves · Menu action: @_chosen</p>
+
+@code {
+    private int _saves;
+    private string _chosen = "none";
+
+    private void Save() => _saves++;
+    private void SaveCopy() => _chosen = "Save as a copy";
+    private void Discard() => _chosen = "Discard changes";
+}

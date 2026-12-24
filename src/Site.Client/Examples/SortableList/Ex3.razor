@@ -1,0 +1,20 @@
+<FlSortableList id="blocks" class="fl-sortable-list--wrap" Label="Blocks, in their order" @bind-Items="_blocks"
+                ItemId="block => block.Key" ItemLabel="block => block.Title">
+    <ItemTemplate Context="block">
+        <FlDisclosure>
+            <Summary>@block.Title</Summary>
+            <ChildContent><p>@block.Text</p></ChildContent>
+        </FlDisclosure>
+    </ItemTemplate>
+</FlSortableList>
+
+@code {
+    private IReadOnlyList<Block> _blocks =
+    [
+        new("hero", "Hero", "A wide image with the title of the entry over it."),
+        new("quote", "Quote", "One sentence set apart, with the name of who said it."),
+        new("gallery", "Gallery", "Six images in a grid that opens each one larger."),
+    ];
+
+    private sealed record Block(string Key, string Title, string Text);
+}

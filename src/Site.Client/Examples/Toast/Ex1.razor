@@ -1,0 +1,30 @@
+@inject IFlToastService Toasts
+
+<FlButton command="show-modal" commandfor="team">Edit the team</FlButton>
+<FlDialog id="team" Title="Edit the team" @bind-Open="_open">
+    <ChildContent>Undo ran @_restored times.</ChildContent>
+    <Footer>
+        <FlButton OnClick="RemoveMember">Remove a member</FlButton>
+        <FlButton Variant="FlButtonVariant.Primary" OnClick="Save">Save and close</FlButton>
+    </Footer>
+</FlDialog>
+
+@code {
+    private bool _open;
+    private int _restored;
+
+    // Raised while the dialog is open: the region is in the dialog, and Undo can be pressed.
+    private void RemoveMember() => Toasts.Show(new FlToastMessage
+    {
+        Title = "Member removed",
+        ActionLabel = "Undo",
+        OnAction = EventCallback.Factory.Create(this, () => _restored++),
+    });
+
+    // The dialog closes in the same render: the toast is drawn in the page.
+    private void Save()
+    {
+        _open = false;
+        Toasts.Show(new FlToastMessage { Title = "Team saved", Tone = FlTone.Success });
+    }
+}

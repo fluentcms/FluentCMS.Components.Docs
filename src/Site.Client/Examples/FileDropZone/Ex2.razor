@@ -1,0 +1,25 @@
+@* The surface takes drops and pastes for the zone whose id it names, while _on is true. *@
+@* The element around it names no zone, as the main of a layout may: a file dropped there does not open in the page. *@
+<div data-fl-file-drop>
+    <FlButton Pressed="_on" OnClick="@(() => _on = !_on)">Take files on the surface</FlButton>
+    <section tabindex="0" aria-label="Media"
+             data-fl-file-drop="@(_on ? "media" : null)" data-fl-file-paste="@(_on ? "media" : null)">
+        <p>Drop files anywhere in this section, or put focus on it and paste.</p>
+        <FlField Label="Media">
+            <FlFileDropZone id="media" @bind-Value="_files" Multiple MaxFiles="3" MaxSize="1048576"
+                            Accept=".png,.jpg,.jpeg,.pdf,.txt" OnFilesAdded="Send" OnRetry="Retry" OnRemove="Cancel" />
+        </FlField>
+    </section>
+    <p>The host heard: @_heard</p>
+</div>
+
+@code {
+    private bool _on = true;
+    private string _heard = "nothing";
+    private IReadOnlyList<FlFile> _files = [];
+
+    // A host sends the files here: it reads file.BrowserFile, and sets Status, Progress and Error as it goes.
+    private void Send(IReadOnlyList<FlFile> added) => _heard = $"added {string.Join(", ", added.Select(file => file.Name))}";
+    private void Retry(FlFile file) => _heard = $"retry {file.Name}";
+    private void Cancel(FlFile file) => _heard = $"removed {file.Name}";
+}

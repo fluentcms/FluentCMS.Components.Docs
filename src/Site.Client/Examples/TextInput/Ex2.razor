@@ -1,0 +1,14 @@
+<FlField Label="Client id">
+    <FlTextInput Value="@clientId" ValueExpression="() => clientId" ReadOnly Mono Copyable />
+</FlField>
+<FlField Label="Client secret" Help="Shown once. Store it before you leave this page.">
+    <FlTextInput Value="@clientSecret" ValueExpression="() => clientSecret" ReadOnly Mono Secret Copyable />
+</FlField>
+
+@* Once on the page or in its layout: it announces the result of Copy in an interactive mode. *@
+<FlToastRegion />
+
+@code {
+    private readonly string clientId = "app_7f3c2a91";
+    private readonly string clientSecret = "cs-2b7e-91d4-c0ffee-5a83";
+}

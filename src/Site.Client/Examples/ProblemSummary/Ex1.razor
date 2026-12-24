@@ -1,0 +1,29 @@
+<FlProblemSummary @ref="summary" Title="The entry was not published. Correct the problems and try again." Problems="problems" />
+<form method="post" @formname="publish" @onsubmit="Publish">
+    <AntiforgeryToken />
+    <FlField Label="Title" Required Error="@problems.FirstOrDefault()?.Text"><FlTextInput id="entry-title" name="Title" @bind-Value="Title" /></FlField>
+    <FlButton Type="FlButtonType.Submit" formnovalidate>Publish</FlButton>
+</form>
+
+@code {
+    [SupplyParameterFromForm(FormName = "publish")] private string? Title { get; set; }
+    private FlProblemSummary? summary;
+    private IReadOnlyList<FlProblem> problems = [];
+    private bool focusSummary;
+
+    private void Publish()
+    {
+        problems = string.IsNullOrWhiteSpace(Title) ? [new("Enter a title.") { For = "entry-title" }] : [];
+        focusSummary = problems.Count > 0;
+    }
+
+    // On a static page the summary takes focus by itself; this runs only in an interactive mode.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusSummary && summary is not null)
+        {
+            focusSummary = false;
+            await summary.FocusAsync();
+        }
+    }
+}

@@ -1,0 +1,11 @@
+<FlSegmented @bind-Value="width" Options="widths" Size="FlSize.Small" aria-label="Width" />
+
+@code {
+    private string? width = "phone";
+    private static readonly FlSegmentedOption[] widths =
+    [
+        new("phone", "Phone") { HiddenText = "(390 pixels)" },
+        new("tablet", "Tablet") { HiddenText = "(820 pixels)" },
+        new("full", "Full width"),
+    ];
+}

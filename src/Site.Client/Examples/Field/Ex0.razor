@@ -1,0 +1,7 @@
+<FlField Label="Project name" Required Help="Shown in lists and in the address of the project.">
+    <FlTextInput @bind-Value="name" MaxLength="60" />
+</FlField>
+
+@code {
+    private string? name = "Northwind";
+}

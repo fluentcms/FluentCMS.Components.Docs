@@ -1,0 +1,16 @@
+<FlSortableList id="hosts" class="fl-sortable-list--wrap" Label="Host names" @bind-Items="_hosts"
+                ItemId="host => host" ItemLabel="host => host">
+    <ItemTemplate Context="host"><span dir="ltr">@host</span></ItemTemplate>
+    <ItemActions Context="host">
+        <FlButton Variant="FlButtonVariant.Subtle" Size="FlSize.Small" OnClick="() => MakePrimary(host)">
+            Make primary <span class="fl-visually-hidden">@host</span>
+        </FlButton>
+    </ItemActions>
+</FlSortableList>
+
+@code {
+    private IReadOnlyList<string> _hosts = ["northwind-journal-preview-environment.example.com", "journal.example"];
+
+    // The primary host is the first of the list.
+    private void MakePrimary(string host) => _hosts = [host, .. _hosts.Where(each => each != host)];
+}

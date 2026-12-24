@@ -1,0 +1,11 @@
+<form method="post" action="upload" enctype="multipart/form-data">
+    <AntiforgeryToken />
+    <FlField Label="Documents">
+        <FlFileDropZone @bind-Value="_files" name="documents" Multiple Accept=".txt,.pdf" Help="TXT or PDF" />
+    </FlField>
+    <FlButton Type="FlButtonType.Submit" Variant="FlButtonVariant.Primary">Upload</FlButton>
+</form>
+
+@code {
+    private IReadOnlyList<FlFile> _files = [];
+}

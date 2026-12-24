@@ -1,0 +1,27 @@
+<FlButton command="show-modal" commandfor="find">Search the articles</FlButton>
+<FlButton OnClick="@(() => _open = true)">Open from .NET</FlButton>
+<FlCommandPalette id="find" Label="Search the articles" Shortcut="@null" Items="_suggested" Search="FindAsync"
+                  OnRun="Open" @bind-Open="_open" SearchAction="search" />
+<p role="status">Last opened: @_opened</p>
+
+@code {
+    private static readonly FlCommandPaletteItem[] Articles =
+    [
+        new("pricing", "Pricing for teams") { Href = "articles/pricing" },
+        new("webhooks", "Set up webhooks") { Href = "articles/webhooks" },
+        new("roles", "Roles and permissions") { Href = "articles/roles" },
+    ];
+
+    private readonly FlCommandPaletteItem[] _suggested = [.. Articles.Take(2)];
+    private bool _open;
+    private string _opened = "none";
+
+    private void Open(FlCommandPaletteItem item) => _opened = item.Label;
+
+    // An answer to an older text is dropped, whether or not this observes the token.
+    private async ValueTask<IReadOnlyList<FlCommandPaletteItem>> FindAsync(string text, CancellationToken cancellation)
+    {
+        await Task.Delay(500, cancellation);   // stands for the call to the host's search
+        return [.. Articles.Where(article => article.Label.Contains(text, StringComparison.OrdinalIgnoreCase))];
+    }
+}

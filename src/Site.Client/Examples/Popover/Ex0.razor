@@ -1,0 +1,16 @@
+<FlButton Icon="FlIcons.Funnel" popovertarget="filters" aria-haspopup="dialog">Filter</FlButton>
+<FlPopover id="filters" Title="Filters">
+    <ChildContent>
+        <FlField Label="Owner">
+            <FlTextInput name="owner" autofocus @bind-Value="_owner" />
+        </FlField>
+    </ChildContent>
+    <Footer>
+        <FlButton popovertarget="filters" popovertargetaction="hide">Cancel</FlButton>
+        <FlButton Variant="FlButtonVariant.Primary" popovertarget="filters" popovertargetaction="hide">Apply</FlButton>
+    </Footer>
+</FlPopover>
+
+@code {
+    private string? _owner;
+}

@@ -1,0 +1,19 @@
+<FlButton command="show-modal" commandfor="rename">Rename project</FlButton>
+
+<FlDialog id="rename" Title="Rename project" Size="FlSize.Small">
+    <ChildContent>
+        <form id="rename-form" method="dialog">
+            <FlField Label="Name">
+                <FlTextInput name="name" autofocus @bind-Value="_name" />
+            </FlField>
+        </form>
+    </ChildContent>
+    <Footer>
+        <FlButton command="close" commandfor="rename">Cancel</FlButton>
+        <FlButton Variant="FlButtonVariant.Primary" Type="FlButtonType.Submit" form="rename-form">Rename</FlButton>
+    </Footer>
+</FlDialog>
+
+@code {
+    private string? _name = "Quarterly report";
+}

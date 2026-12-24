@@ -50,6 +50,9 @@
     </ChildContent>
 </FlAppShell>
 
+@* One region for the site: the examples raise their toasts through IFlToastService, and it draws them. *@
+<FlToastRegion />
+
 @code {
     private SiteMode _mode = default!;
     private string _page = "";

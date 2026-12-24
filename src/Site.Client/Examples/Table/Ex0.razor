@@ -1,0 +1,29 @@
+<FlTable Label="Reviews" Rows="reviews" RowId="@(row => row.Id)" Columns="columns"
+         SelectionName="selected" RowLabel="@(row => row.Title)"
+         @bind-SelectedIds="selection" Sort="sort" SortChanged="ApplySort" SortHref="BuildSortUrl" />
+<p>Selected: @string.Join(", ", selection)</p>
+
+@code {
+    private static readonly Review[] All =
+        [new("rv-42", "Harbor access review", 92), new("rv-17", "Archive retention review", 18), new("rv-63", "Field audit", 71)];
+    private readonly IReadOnlyList<FlColumn<Review>> columns =
+    [
+        new("title", "Title", row => @<span>@row.Title</span>) { RowHeader = true, Sortable = true },
+        new("score", "Score", row => @<span>@row.Score</span>) { Numeric = true },
+    ];
+    private Review[] reviews = All;
+    private IReadOnlyList<string> selection = ["rv-42"];
+    private IReadOnlyList<FlSortKey> sort = [];
+
+    // Title is the only sortable column, so the first key is the whole order.
+    private void ApplySort(IReadOnlyList<FlSortKey> keys)
+    {
+        sort = keys;
+        reviews = keys.Count == 0 ? All : [.. keys[0].Descending ? All.OrderByDescending(row => row.Title) : All.OrderBy(row => row.Title)];
+    }
+
+    private static string BuildSortUrl(IReadOnlyList<FlSortKey> keys) =>
+        "reviews?sort=" + string.Join(',', keys.Select(key => key.Key + (key.Descending ? ":desc" : ":asc")));
+
+    private sealed record Review(string Id, string Title, int Score);
+}
