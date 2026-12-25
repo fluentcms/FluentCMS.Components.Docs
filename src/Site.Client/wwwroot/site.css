@@ -211,6 +211,39 @@
   border-start-end-radius: 0;
 }
 
+/* The note that says where a link or a form of an example goes in an application. A popover, so that it lies
+   over a dialog an example opened; the transparent border is its edge in forced colours. */
+.site-note {
+  position: fixed;
+  inset-block: auto var(--fl-space-6);
+  margin-block: 0;
+  box-sizing: border-box;
+  max-inline-size: min(36rem, calc(100vw - 2 * var(--fl-space-4)));
+  padding: var(--fl-space-3) var(--fl-space-4);
+  border: var(--fl-border-width) solid transparent;
+  border-radius: var(--fl-radius-m);
+  background: var(--fl-color-surface-inverse);
+  color: var(--fl-color-text-inverse);
+  font-size: var(--fl-font-size-s);
+  overflow-wrap: anywhere;
+  box-shadow: var(--fl-shadow-m);
+}
+
+.site-note:empty {
+  opacity: 0;
+}
+
+/* The two accents of the theme provider example. Its page shows this style sheet as source. */
+.gallery-theme-teal[data-fl-accent] {
+  --fl-color-accent: #1B756A;
+  --fl-color-on-accent: #F7FFFD;
+}
+
+.gallery-theme-plum[data-fl-accent] {
+  --fl-color-accent: #763A90;
+  --fl-color-on-accent: #FCF5FF;
+}
+
 /* Lists of cards, tokens, icons and results. */
 .site-tiles {
   display: grid;

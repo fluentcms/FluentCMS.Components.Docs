@@ -106,6 +106,89 @@
     }
   });
 
+  // An example is a part of an application, and its links and forms go to addresses of that application, which the
+  // site does not have. They stay on their page, and a note says where they go.
+  const note = document.createElement('div');
+  note.className = 'site-note';
+  note.setAttribute('role', 'status');
+  note.dir = 'ltr';
+  note.popover = 'manual';
+  let noteTimers = [];
+
+  const hush = () => {
+    noteTimers.forEach(clearTimeout);
+    note.remove();
+  };
+
+  // What is outside an open modal dialog is not read to anyone, so the note goes inside it.
+  const place = () => {
+    ([...document.querySelectorAll('dialog:modal')].at(-1) ?? document.body).append(note);
+    note.showPopover();
+  };
+
+  // A live region is read when its text changes after it is in the page, so the text follows the note.
+  const say = (text) => {
+    hush();
+    note.textContent = '';
+    place();
+    noteTimers = [setTimeout(() => { note.textContent = text; }, 100), setTimeout(hush, 6000)];
+  };
+
+  // The dialog may close by the same press, and the note stays.
+  document.addEventListener('close', (event) => {
+    if (event.target.contains(note)) {
+      place();
+    }
+  }, true);
+
+  const elsewhere = (address) => {
+    if (!URL.canParse(address, document.baseURI)) {
+      return false;
+    }
+    const url = new URL(address, document.baseURI);
+    return url.origin === location.origin && url.pathname !== location.pathname;
+  };
+
+  // Before the router of an interactive page reads the click. .NET may handle the click itself, as the heading of a
+  // table that sorts does, and then prevents it too: that link did its work, and there is nothing to say.
+  const hold = (event) => {
+    if (event.button === 2) {
+      return;
+    }
+    hush();
+    const address = event.target.closest?.('.doc-example__stage a[href]')?.getAttribute('href');
+    if (address === undefined || !elsewhere(address)) {
+      return;
+    }
+    let handled = false;
+    event.preventDefault();
+    event.preventDefault = () => { handled = true; };
+    setTimeout(() => {
+      if (!handled) {
+        say(`This link belongs to the example. In an application it opens ${address}.`);
+      }
+    });
+  };
+  window.addEventListener('click', hold, true);
+  window.addEventListener('auxclick', hold, true);
+
+  // After an interactive page has taken the form: a form that .NET handles is already prevented.
+  window.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (event.defaultPrevented || !form.closest('.doc-example__stage')) {
+      return;
+    }
+    const action = event.submitter?.getAttribute('formaction') ?? form.getAttribute('action');
+    const method = event.submitter?.getAttribute('formmethod') ?? form.getAttribute('method') ?? 'get';
+    if (action && elsewhere(action)) {
+      event.preventDefault();
+      say(`This form belongs to the example. In an application it is sent to ${action}.`);
+    } else if (method.toLowerCase() === 'post' && 'siteFiles' in root.dataset) {
+      event.preventDefault();
+      say('This form posts to the server of an application. This page is a file, so nothing answers it here.');
+    }
+  });
+
   // Where the page is not interactive, the list of Find follows the box from here.
   document.addEventListener('input', (event) => {
     if (event.target.matches('[data-site-find]') && root.querySelector('[data-interactive="false"]')) {
