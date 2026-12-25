@@ -10,8 +10,12 @@ namespace Site;
 // The Server mode needs a server and is not written.
 public static class StaticExport
 {
+    // A page that is written as a file says so (App.razor), because nothing answers a form that posts to it.
+    public static bool Running { get; private set; }
+
     public static async Task RunAsync(WebApplication app, string folder)
     {
+        Running = true;
         app.Urls.Clear();
         app.Urls.Add("http://127.0.0.1:0");
         await app.StartAsync();
