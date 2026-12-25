@@ -106,6 +106,57 @@
     }
   });
 
+  // An example is a part of an application, and its links and forms go to addresses of that application, which the
+  // site does not have. They stay on their page, and a note says where they go.
+  let note;
+  let noteTimer;
+  const say = (text) => {
+    if (!note?.isConnected) {
+      note = document.createElement('div');
+      note.className = 'site-note';
+      note.setAttribute('role', 'status');
+      note.popover = 'manual';
+      document.body.append(note);
+    }
+    note.textContent = text;
+    // Shown again, it lies over a dialog that an example opened since.
+    note.togglePopover(false);
+    note.togglePopover(true);
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => note.togglePopover(false), 6000);
+  };
+
+  const elsewhere = (url) => url.origin === location.origin && url.pathname !== location.pathname;
+
+  // The public site is files, and nothing answers a form that posts. A checkout has a server that does.
+  const answered = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
+  // Before the router of an interactive page reads the click.
+  window.addEventListener('click', (event) => {
+    const link = event.target.closest('.doc-example__stage a[href]');
+    if (link && elsewhere(new URL(link.href))) {
+      event.preventDefault();
+      say(`This link belongs to the example. In an application it opens ${link.getAttribute('href')}.`);
+    }
+  }, true);
+
+  // After an interactive page has taken the form: a form that .NET handles is already prevented.
+  window.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (event.defaultPrevented || !form.closest('.doc-example__stage')) {
+      return;
+    }
+    const action = event.submitter?.getAttribute('formaction') ?? form.getAttribute('action');
+    const method = event.submitter?.getAttribute('formmethod') ?? form.getAttribute('method') ?? 'get';
+    if (action && elsewhere(new URL(action, document.baseURI))) {
+      event.preventDefault();
+      say(`This form belongs to the example. In an application it is sent to ${action}.`);
+    } else if (method.toLowerCase() === 'post' && !answered) {
+      event.preventDefault();
+      say('This form posts to the server of an application. The site is files, so nothing answers it here.');
+    }
+  });
+
   // Where the page is not interactive, the list of Find follows the box from here.
   document.addEventListener('input', (event) => {
     if (event.target.matches('[data-site-find]') && root.querySelector('[data-interactive="false"]')) {
