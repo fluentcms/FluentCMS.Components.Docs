@@ -1,0 +1,29 @@
+<form method="post" @formname="roles" @onsubmit="Save">
+    <AntiforgeryToken />
+    <FlCheckboxGrid Label="Permissions of the Editors role" RowTitle="Type" Rows="types" Columns="actions"
+                    name="grants" @bind-Value="granted" Cells="marks">
+        <CellAction>
+            <FlButton IconOnly Icon="FlIcons.SlidersHorizontal" Variant="FlButtonVariant.Subtle" Size="FlSize.Small"
+                      Label="@($"Limits of {context.Row} {context.Column}")" popovertarget="limits" />
+        </CellAction>
+    </FlCheckboxGrid>
+    <FlButton Type="FlButtonType.Submit">Save permissions</FlButton>
+</form>
+<FlPopover id="limits" Title="Limits">The limits of a permission, such as the folders it reaches, are set here.</FlPopover>
+<p role="status">@saved</p>
+
+@code {
+    [SupplyParameterFromForm(FormName = "roles", Name = "grants")] private string[]? Posted { get; set; }
+    private IReadOnlyList<string> granted = ["articles:read", "articles:edit"];
+    private string? saved;
+    private readonly FlCheckboxGridItem[] types = [new("articles", "Articles"), new("pages", "Pages")];
+    private readonly FlCheckboxGridItem[] actions = [new("read", "Read"), new("edit", "Edit"), new("delete", "Delete")];
+    private readonly FlCheckboxGridCell[] marks =
+        [new("articles", "read") { Note = "Given by the Readers role" }, new("pages", "delete") { Locked = "Only an owner can grant this" }];
+
+    private void Save()
+    {
+        granted = RendererInfo.IsInteractive ? granted : Posted ?? [];
+        saved = $"Saved: {string.Join(", ", granted)}";
+    }
+}

@@ -1,0 +1,30 @@
+<form method="post" @formname="relation" @onsubmit="Confirm">
+    <AntiforgeryToken />
+    <FlTable Label="Related review" Rows="reviews" RowId="@(row => row.Id)" Columns="columns" />
+    <FlButton Type="FlButtonType.Submit">Use the chosen review</FlButton>
+</form>
+<p role="status">@message</p>
+
+@code {
+    private readonly Review[] reviews = [new("rv-42", "Harbor access review"), new("rv-17", "Archive retention review"), new("rv-63", "Field audit")];
+    private string? message;
+    private IReadOnlyList<FlColumn<Review>> columns = [];
+    // Without script, the browser posts the chosen ID with the form.
+    [SupplyParameterFromForm(FormName = "relation", Name = "chosen")] private string? Chosen { get; set; }
+
+    protected override void OnInitialized() => columns =
+    [
+        new("choose", "Chosen", row => @<span class="fl-radio">
+            <input class="fl-radio__control" type="radio" name="chosen" value="@row.Id"
+                   checked="@(Chosen == row.Id)" aria-label="@($"Choose {row.Title}")"
+                   @onchange="@(() => Chosen = row.Id)" />
+        </span>) { Choice = true },
+        new("title", "Title", row => @<a class="fl-link fl-link--quiet" href="@($"reviews/{row.Id}")">@row.Title</a>) { RowHeader = true },
+        new("actions", "Actions", row => @<FlButton IconOnly Icon="FlIcons.Eye" Label="@($"Preview {row.Title}")"
+                                                    OnClick="@(() => Preview(row))" />) { ActionsColumn = true },
+    ];
+
+    private void Confirm() => message = $"Related review: {reviews.FirstOrDefault(row => row.Id == Chosen)?.Title ?? "none"}.";
+    private void Preview(Review row) => message = $"Previewing {row.Title}.";
+    private sealed record Review(string Id, string Title);
+}

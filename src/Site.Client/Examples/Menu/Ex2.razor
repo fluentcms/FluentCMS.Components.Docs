@@ -1,0 +1,11 @@
+<FlButton popovertarget="locale" aria-haspopup="menu">Locale</FlButton>
+<FlMenu id="locale" Label="Locale">
+    <FlMenuGroup Label="Locale" @bind-Value="_locale">
+        <FlMenuItem Choice="en" Badge="EN">English</FlMenuItem>
+        <FlMenuItem Choice="fr" Badge="FR">Français</FlMenuItem>
+    </FlMenuGroup>
+</FlMenu>
+
+@code {
+    private string? _locale = "en";
+}

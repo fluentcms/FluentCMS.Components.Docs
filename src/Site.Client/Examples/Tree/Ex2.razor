@@ -1,0 +1,21 @@
+<FlTree Label="Site" Items="pages" Current="@current" Expanded="open" />
+
+@code {
+    // Every item has an address, and every child is listed, so the tree works with no code.
+    private readonly IReadOnlyList<FlTreeItem> pages =
+    [
+        new("docs", "Documentation")
+        {
+            Href = "docs",
+            Children =
+            [
+                new("install", "Install") { Href = "docs/install" },
+                new("theming", "Theming") { Href = "docs/theming" },
+            ],
+        },
+        new("blog", "Blog") { Href = "blog" },
+    ];
+
+    private readonly IReadOnlyList<string> open = ["docs"];
+    private readonly string current = "theming";
+}

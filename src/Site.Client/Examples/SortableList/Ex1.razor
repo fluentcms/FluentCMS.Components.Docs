@@ -1,0 +1,27 @@
+<form method="post" @formname="fields" @onsubmit="ApplyPosted">
+    <AntiforgeryToken />
+    <FlSortableList id="fields" Label="Order of the fields" Name="move" Items="_fields"
+                    ItemId="field => field.Key" ItemLabel="field => field.Title" OnReorder="Save" />
+</form>
+<p>Saved order: @string.Join(", ", _fields.Select(field => field.Title))</p>
+
+@code {
+    private IReadOnlyList<Field> _fields = [new("title", "Title"), new("status", "Status"), new("author", "Author")];
+
+    [SupplyParameterFromForm(FormName = "fields", Name = "move")] private string? Move { get; set; }
+
+    private void ApplyPosted()
+    {
+        if (FlSortableMove.TryParse(Move, out FlSortableMove? move))
+        {
+            Save(move);
+        }
+    }
+
+    // The page that posted may be older than the order held here, so a move that does not fit is dropped.
+    // A field lasts for one answer where no code runs: a real page keeps the order in a store or in its address.
+    private void Save(FlSortableMove move) =>
+        _fields = move.TryApply(_fields, field => field.Key, out var moved) ? moved : _fields;
+
+    private sealed record Field(string Key, string Title);
+}

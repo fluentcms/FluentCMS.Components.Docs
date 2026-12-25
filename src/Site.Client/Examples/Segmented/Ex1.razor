@@ -1,0 +1,8 @@
+<FlSegmented @bind-Value="view" IconOnly aria-label="View" Options="@([
+    new("list", "List") { Icon = FlIcons.Rows3 },
+    new("grid", "Grid") { Icon = FlIcons.LayoutGrid, Count = 12 },
+])" />
+
+@code {
+    private string? view = "list";
+}

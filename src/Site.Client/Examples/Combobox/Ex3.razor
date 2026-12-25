@@ -1,0 +1,17 @@
+<FlField Label="Permission" Help="@Help">
+    <FlCombobox Options="Permissions" @bind-Value="_scope" Placeholder="A name or a pattern" AllowNew />
+</FlField>
+
+@code {
+    private string? _scope = "media.*";
+    private string Help => $"Permissions that match: {Matching(_scope)}";
+    private static readonly FlComboboxOption[] Permissions =
+    [
+        new("media.read", "media.read") { Note = "See files" },
+        new("media.write", "media.write") { Note = "Upload and edit files" },
+        new("pages.read", "pages.read") { Note = "See pages" },
+    ];
+
+    private static int Matching(string? scope) => Permissions.Count(permission => scope is not null
+        && (scope.EndsWith('*') ? permission.Value.StartsWith(scope[..^1], StringComparison.Ordinal) : permission.Value == scope));
+}

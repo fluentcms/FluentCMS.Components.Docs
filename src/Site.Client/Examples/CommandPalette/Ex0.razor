@@ -1,0 +1,24 @@
+<FlButton command="show-modal" commandfor="command-palette" aria-keyshortcuts="Control+K">Search</FlButton>
+
+<FlCommandPalette id="command-palette" Items="_items" OnRun="Run" Placeholder="Find anything" SearchAction="search" />
+<p role="status">Notes: @_notes</p>
+
+@code {
+    private readonly FlCommandPaletteItem[] _items =
+    [
+        new("articles", "Articles") { Group = "Go to", Icon = FlIcons.FileText, Href = "content-list" },
+        new("note", "Add a note") { Group = "Commands", Icon = FlIcons.Plus },
+        new("export", "Export the members") { Group = "Commands", Note = "Needs the owner role", Disabled = true },
+    ];
+
+    private int _notes;
+
+    // Called for a link too, before the browser follows it.
+    private void Run(FlCommandPaletteItem item)
+    {
+        if (item.Id == "note")
+        {
+            _notes++;
+        }
+    }
+}

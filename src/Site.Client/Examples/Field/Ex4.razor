@@ -1,0 +1,8 @@
+<FlTextInput @bind-Value="title" aria-label="Title" />
+<FlTextInput Value="@id" ValueExpression="() => id" ReadOnly aria-label="ID" />
+<p>Bound value: @title</p>
+
+@code {
+    private string? title = "First draft";
+    private readonly string id = "ws-1042";
+}

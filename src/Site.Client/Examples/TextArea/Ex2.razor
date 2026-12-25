@@ -1,0 +1,29 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm EditContext="editContext" FormName="notes" OnValidSubmit="Save">
+    <DataAnnotationsValidator />
+    <FlField Label="Release notes" Required>
+        <FlTextArea @bind-Value="Notes!.Body" Rows="4" MaxLength="200" />
+    </FlField>
+    <FlButton Type="FlButtonType.Submit">Save</FlButton>
+</EditForm>
+<p role="status">@saved</p>
+
+@code {
+    [SupplyParameterFromForm(FormName = "notes")] private ReleaseNotes? Notes { get; set; }
+    private EditContext editContext = default!;
+    private string? saved;
+
+    protected override void OnInitialized()
+    {
+        Notes ??= new() { Body = "Faster search\nA new theme" };
+        editContext = new EditContext(Notes) { ShouldUseFieldIdentifiers = true };
+    }
+
+    private void Save() => saved = $"Saved {Notes!.Body?.Split('\n').Length ?? 0} lines.";
+
+    public sealed class ReleaseNotes
+    {
+        [Required(ErrorMessage = "Write at least one change.")] public string? Body { get; set; }
+    }
+}

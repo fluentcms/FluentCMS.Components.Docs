@@ -1,0 +1,30 @@
+<h1 class="fl-page-header__title" id="archive-title" tabindex="-1" @ref="heading">Archived reviews</h1>
+<FlTable Label="Archived reviews" Rows="reviews" RowId="@(row => row.Id)" Columns="columns" Busy="loading">
+    <Empty>
+        @if (failed)
+        {
+            <div role="alert">
+                <FlEmptyState Size="FlSize.Small" Icon="FlIcons.TriangleAlert" Title="The archived reviews could not be loaded" Text="The server did not answer in time.">
+                    <Actions><form method="get" action="reviews#archive-title" @onsubmit="RetryAsync">
+                        <FlButton Type="FlButtonType.Submit" name="read" value="again" Size="FlSize.Small" Icon="FlIcons.RefreshCw">Try again</FlButton>
+                    </form></Actions>
+                </FlEmptyState>
+            </div>
+        } else { <FlEmptyState Size="FlSize.Small" Title="No archived reviews" /> }
+    </Empty>
+</FlTable>
+<p role="status">@(failed || loading ? null : $"{reviews.Length} archived reviews loaded.")</p>
+@code {
+    private readonly IReadOnlyList<FlColumn<Review>> columns = [new("title", "Title", row => @<text>@row.Title</text>) { RowHeader = true }];
+    private ElementReference heading;
+    private Review[] reviews = [];
+    private bool failed = true, loading;
+    private async Task RetryAsync()
+    {
+        loading = true;
+        await heading.FocusAsync();
+        await Task.Delay(600);
+        (reviews, failed, loading) = ([new("rv-17", "Archive retention review"), new("rv-63", "Field audit")], false, false);
+    }
+    private sealed record Review(string Id, string Title);
+}

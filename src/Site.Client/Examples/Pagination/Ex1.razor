@@ -1,0 +1,9 @@
+<FlPagination Label="Comment pages" TotalItems="total" @bind-Page="page"
+              PageSize="size" PageSizeChanged="ChangeSize" PageSizes="sizes" />
+@code {
+    private long total = 128;
+    private long page = 1;
+    private int size = 10;
+    private int[] sizes = [10, 25, 50];
+    private void ChangeSize(int value) => (size, page) = (value, 1);
+}

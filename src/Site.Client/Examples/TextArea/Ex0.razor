@@ -1,0 +1,7 @@
+<FlField Label="Description" Help="Shown under the name in lists.">
+    <FlTextArea @bind-Value="description" Rows="4" MaxLength="500" />
+</FlField>
+
+@code {
+    private string? description = "Figures and notes for the first quarter, with the plan for the next one.";
+}

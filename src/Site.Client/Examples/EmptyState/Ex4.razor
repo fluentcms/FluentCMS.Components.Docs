@@ -1,0 +1,20 @@
+<FlButton Disabled="@(!RendererInfo.IsInteractive)"
+          OnClick="@(() => members.Add(people[members.Count % people.Length]))">Add a member</FlButton>
+<FlButton Disabled="@(!RendererInfo.IsInteractive)" OnClick="@(() => members.Clear())">Remove all</FlButton>
+
+@* The status region is in the page from the start; the empty state comes and goes inside it. *@
+<div role="status">
+    @if (members.Count == 0)
+    {
+        <FlEmptyState Size="FlSize.Small" Title="No members" />
+    }
+</div>
+@if (members.Count > 0)
+{
+    <ul>@foreach (var member in members) { <li>@member</li> }</ul>
+}
+
+@code {
+    private static readonly string[] people = ["Ada Lindqvist", "Jonas Weber", "Priya Nair"];
+    private readonly List<string> members = [];
+}

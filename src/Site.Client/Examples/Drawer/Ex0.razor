@@ -1,0 +1,16 @@
+<FlButton command="show-modal" commandfor="edit-member">Edit member</FlButton>
+<FlDrawer id="edit-member" Title="Edit member">
+    <ChildContent>
+        <FlField Label="Name">
+            <FlTextInput name="name" autofocus @bind-Value="_name" />
+        </FlField>
+    </ChildContent>
+    <Footer>
+        <FlButton command="close" commandfor="edit-member">Cancel</FlButton>
+        <FlButton Variant="FlButtonVariant.Primary" command="close" commandfor="edit-member">Save</FlButton>
+    </Footer>
+</FlDrawer>
+
+@code {
+    private string? _name = "Ada Lindqvist";
+}

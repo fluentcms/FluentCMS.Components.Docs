@@ -1,0 +1,17 @@
+<FlField Label="Send the report on" Group For="report-days" id="report-days" tabindex="-1" Required
+         Error="@daysError" Help="At eight in the morning, in the time zone of the site.">
+    <div class="fl-cluster">
+        @foreach (var day in Days)
+        {
+            <div class="fl-checkbox">
+                <input class="fl-checkbox__control" type="checkbox" id="day-@day" name="day" value="@day" />
+                <label class="fl-checkbox__label" for="day-@day">@day</label>
+            </div>
+        }
+    </div>
+</FlField>
+
+@code {
+    private static readonly string[] Days = ["Monday", "Wednesday", "Friday"];
+    private string? daysError = "Choose at least one day.";
+}

@@ -1,0 +1,16 @@
+<FlSortableList id="tags" Label="Tags" @bind-Items="_tags" ItemId="tag => tag.Id" ItemLabel="tag => tag.Name">
+    <ItemActions Context="tag">
+        <FlButton Variant="FlButtonVariant.Subtle" Size="FlSize.Small" IconOnly Icon="FlIcons.X"
+                  Label="@($"Remove {tag.Name}")" OnClick="() => Remove(tag)" />
+    </ItemActions>
+</FlSortableList>
+
+<FlSortableList Label="Tags" ReadOnly Items="_tags" ItemId="tag => tag.Id" ItemLabel="tag => tag.Name" />
+
+@code {
+    private IReadOnlyList<Tag> _tags = [new("releases", "Releases"), new("product", "Product"), new("guides", "Guides")];
+
+    private void Remove(Tag tag) => _tags = [.. _tags.Where(each => each != tag)];
+
+    private sealed record Tag(string Id, string Name);
+}

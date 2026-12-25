@@ -1,0 +1,26 @@
+<FlTable Label="Published pages" Rows="pages" RowId="@(row => row.Id)" Columns="columns" />
+
+@* In a table written by hand *@
+<div class="fl-table-scroll" role="region" aria-label="Address of the first page" tabindex="0">
+    <table class="fl-table">
+        <tbody><tr><td><span class="fl-table__truncate" dir="auto" title="@pages[0].Address">@pages[0].Address</span></td></tr></tbody>
+    </table>
+</div>
+
+@code {
+    private readonly PublishedPage[] pages =
+    [
+        new("pg-12", "What's new in the spring release: our guide to publishing in many languages and regions",
+            "https://example.com/news/2026/spring-release/whats-new-in-publishing-for-many-languages", 1840),
+        new("pg-07", "Field audit", "https://example.com/audits/field", 320),
+    ];
+    private readonly IReadOnlyList<FlColumn<PublishedPage>> columns =
+    [
+        new("title", "Title", row => @<a class="fl-link fl-link--quiet fl-table__truncate" dir="auto" href="@row.Address"
+                                          title="@row.Title">@row.Title</a>) { RowHeader = true },
+        new("address", "Address", row => @<span class="fl-table__truncate" dir="auto" title="@row.Address">@row.Address</span>),
+        new("words", "Words", row => @<text>@row.Words</text>) { Numeric = true },
+    ];
+
+    private sealed record PublishedPage(string Id, string Title, string Address, int Words);
+}

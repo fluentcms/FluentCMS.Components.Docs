@@ -1,0 +1,21 @@
+<FlCombobox Options="Suggested" Search="FindAsync" @bind-Value="_reviewer" aria-label="Reviewer" />
+
+@code {
+    private string? _reviewer;
+    private static readonly FlComboboxOption[] Suggested = [new("ada", "Ada Lindqvist"), new("jonas", "Jonas Weber")];
+    private static readonly Member[] Workspace =
+    [
+        new("ada", "Ada Lindqvist"), new("jonas", "Jonas Weber"), new("priya", "Priya Nair"),
+        new("pavel", "Pavel Novak"), new("pia", "Pia Strand"),
+    ];
+
+    // Stands in for a slow server. One letter is answered late and ignores the cancellation: its answer is dropped.
+    private static async ValueTask<IReadOnlyList<FlComboboxOption>> FindAsync(string text, CancellationToken cancellation)
+    {
+        await Task.Delay(text.Length == 1 ? 2000 : 300, text.Length == 1 ? CancellationToken.None : cancellation);
+        return [.. Workspace.Where(member => member.Name.Contains(text, StringComparison.OrdinalIgnoreCase))
+            .Select(member => new FlComboboxOption(member.Id, member.Name))];
+    }
+
+    private sealed record Member(string Id, string Name);
+}

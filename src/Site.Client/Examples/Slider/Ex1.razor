@@ -1,0 +1,30 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm EditContext="editContext" FormName="image" OnValidSubmit="Save">
+    <DataAnnotationsValidator />
+    <FlField Label="Quality" Help="Higher is sharper and larger.">
+        <FlSlider @bind-Value="Image!.Quality" ValueText="@($"{Image!.Quality} per cent")" />
+    </FlField>
+    <FlField Label="Width" Help="Set by the theme.">
+        <FlSlider @bind-Value="Image!.Width" Min="320" Max="1920" Step="80" ReadOnly />
+    </FlField>
+    <FlButton Type="FlButtonType.Submit">Save</FlButton>
+</EditForm>
+<p role="status">@saved</p>
+
+@code {
+    [SupplyParameterFromForm(FormName = "image")] private ImageSettings? Image { get; set; }
+    private EditContext editContext = default!;
+    private string? saved;
+
+    protected override void OnInitialized() =>
+        editContext = new EditContext(Image ??= new()) { ShouldUseFieldIdentifiers = true };
+
+    private void Save() => saved = $"Saved quality {Image!.Quality}, width {Image.Width} px.";
+
+    public sealed class ImageSettings
+    {
+        [Range(30, 100, ErrorMessage = "Choose a quality of at least 30.")] public int Quality { get; set; } = 80;
+        public int Width { get; set; } = 1280;
+    }
+}

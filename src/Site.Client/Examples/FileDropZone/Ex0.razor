@@ -1,0 +1,8 @@
+<FlField Label="Logo" Help="Shown in the header of the site.">
+    <FlFileDropZone @bind-Value="_logo" name="logo" MaxSize="1048576"
+                    Accept="image/png,image/svg+xml" Help="PNG or SVG, up to 1 MB" />
+</FlField>
+
+@code {
+    private IReadOnlyList<FlFile> _logo = [];
+}

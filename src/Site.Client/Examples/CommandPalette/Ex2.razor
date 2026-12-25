@@ -1,0 +1,18 @@
+<!-- In a static page this is the same dialog with a search form in it: Enter sends "q" to the page of results. -->
+<FlButton command="show-modal" commandfor="lookup">Search</FlButton>
+<FlCommandPalette id="lookup" Shortcut="@null" Items="_items" OnRun="Run" SearchAction="search" />
+
+<!-- The search of the header needs no code and no palette. -->
+<form role="search" method="get" action="search">
+    <FlTextInput Type="FlTextInputType.Search" Icon="FlIcons.Search" name="q" @bind-Value="_text"
+                 aria-label="Search content, media and settings" />
+</form>
+<p role="status">Last command: @_ran</p>
+
+@code {
+    private readonly FlCommandPaletteItem[] _items = [new("articles", "Articles") { Href = "content-list" }, new("note", "Add a note")];
+    private string? _text;
+    private string _ran = "none";
+
+    private void Run(FlCommandPaletteItem item) => _ran = item.Label;
+}

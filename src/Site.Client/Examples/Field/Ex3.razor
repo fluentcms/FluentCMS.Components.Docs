@@ -1,0 +1,28 @@
+@using System.Text.Json
+@using System.Text.Json.Nodes
+
+<FlField Label="Details" Help="A JSON object.">
+    <ChildContent>
+        <FlTextArea @bind-Value="details" Rows="4" Mono MaxLength="500" dir="ltr" spellcheck="false" />
+    </ChildContent>
+    <Actions>
+        <FlButton Size="FlSize.Small" Icon="FlIcons.Code" OnClick="Format">Format<span class="fl-visually-hidden"> the JSON of Details</span></FlButton>
+    </Actions>
+</FlField>
+
+@code {
+    private string? details = "{\"venue\": \"LX Factory\", \"floor\": 2}";
+
+    // Text that is not JSON stays as it is.
+    private void Format()
+    {
+        try
+        {
+            var options = new JsonSerializerOptions { WriteIndented = true, NewLine = "\n" };
+            details = JsonNode.Parse(details ?? "")?.ToJsonString(options) ?? details;
+        }
+        catch (JsonException)
+        {
+        }
+    }
+}

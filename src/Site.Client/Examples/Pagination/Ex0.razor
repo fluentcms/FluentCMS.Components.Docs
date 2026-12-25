@@ -1,0 +1,17 @@
+<FlPagination Label="Review pages" Page="page" PageSize="size" TotalItems="total"
+              PageHref="PageUrl" PageSizes="sizes" PageSizeForm="review-page-size" />
+<form id="review-page-size" action="reviews" method="get">
+    <input type="hidden" name="filter" value="@filter" />
+    <FlButton Type="FlButtonType.Submit">Apply page size</FlButton>
+</form>
+
+@code {
+    // A host reads the page, the size and the filter from the address of each page it loads.
+    private long page = 2;
+    private int size = 10;
+    private long total = 128;
+    private string filter = "ready";
+    private int[] sizes = [10, 25, 50];
+
+    private string PageUrl(long number) => $"reviews?filter={filter}&page={number}&size={size}";
+}

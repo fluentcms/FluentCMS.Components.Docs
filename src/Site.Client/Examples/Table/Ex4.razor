@@ -1,0 +1,30 @@
+<FlTable Label="Version history" Rows="versions" RowId="@(row => row.Id)" Columns="columns" />
+<p role="status">@restored</p>
+
+@* In a table written by hand *@
+<div class="fl-table-scroll" role="region" aria-label="Who saved the last version" tabindex="0">
+    <table class="fl-table">
+        <tbody><tr><td><span class="fl-table__wrap" dir="auto">@versions[0].SavedBy</span></td></tr></tbody>
+    </table>
+</div>
+
+@code {
+    private readonly PageVersion[] versions =
+    [
+        new("v14", "Maximiliana Aurelia Montgomery-Fitzwilliam, for the editorial team", "Draft"),
+        new("v12", "publishing-automation-service@editorial.example.com", "API"),
+    ];
+    private string? restored;
+    private IReadOnlyList<FlColumn<PageVersion>> columns = [];
+
+    protected override void OnInitialized() => columns =
+    [
+        new("version", "Version", row => @<text>@row.Id</text>) { RowHeader = true },
+        new("saved-by", "Saved by", row => @<span class="fl-table__wrap" dir="auto">@row.SavedBy</span>),
+        new("origin", "Origin", row => @<FlBadge>@row.Origin</FlBadge>),
+        new("restore", "Restore", row => @<FlButton IconOnly Icon="FlIcons.RefreshCw" Label="@($"Restore {row.Id}")"
+                                                    OnClick="@(() => Restore(row))" />) { ActionsColumn = true },
+    ];
+    private void Restore(PageVersion row) => restored = $"Restored {row.Id}.";
+    private sealed record PageVersion(string Id, string SavedBy, string Origin);
+}

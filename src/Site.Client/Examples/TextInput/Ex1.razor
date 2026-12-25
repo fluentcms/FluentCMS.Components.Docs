@@ -1,0 +1,22 @@
+<FlTextInput @bind-Value="slug" Mono ReadOnly="locked" aria-label="Slug">
+    <Actions>
+        <FlTooltip Text="Lock to the title" RepeatsName Context="trigger">
+            <button class="fl-input__action" type="button" aria-label="Lock the slug to the title"
+                    aria-pressed="@(locked ? "true" : "false")" @attributes="trigger.Attributes" @onclick="ToggleLock">
+                <FlIcon Icon="@(locked ? FlIcons.Lock : FlIcons.LockOpen)" />
+            </button>
+        </FlTooltip>
+    </Actions>
+</FlTextInput>
+
+@code {
+    private const string TitleSlug = "whats-new-in-the-spring-release";
+    private bool locked;
+    private string? slug = TitleSlug;
+
+    private void ToggleLock()
+    {
+        locked = !locked;
+        if (locked) slug = TitleSlug;
+    }
+}

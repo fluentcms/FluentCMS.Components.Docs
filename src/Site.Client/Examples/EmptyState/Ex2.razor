@@ -1,0 +1,9 @@
+@* The spinner stands in the place of the icon; when the work is done the icon takes it back and nothing moves. *@
+<FlEmptyState HeadingLevel="1" Busy="@signingIn" Icon="FlIcons.CircleCheck" Announce
+              Title="@(signingIn ? "Signing you in" : "You are signed in")"
+              Text="The page opens by itself." />
+<FlButton OnClick="@(() => signingIn = !signingIn)">@(signingIn ? "Finish signing in" : "Sign in again")</FlButton>
+
+@code {
+    private bool signingIn = true;
+}

@@ -1,0 +1,14 @@
+<FlCheckboxGrid Label="Permissions of the Authors role" RowTitle="Type" Rows="types" Columns="actions"
+                CornerValue="*:*" name="grants" @bind-Value="granted" Cells="marks" />
+
+@code {
+    private IReadOnlyList<string> granted = ["articles:*", "articles:delete", "pages:read"];
+    private readonly FlCheckboxGridItem[] types = [new("articles", "Articles") { Value = "articles:*" }, new("pages", "Pages")];
+    private readonly FlCheckboxGridItem[] actions = [new("read", "Read") { Value = "*:read" }, new("edit", "Edit"), new("delete", "Delete")];
+    private readonly FlCheckboxGridCell[] marks =
+    [
+        new("articles", "delete") { Locked = "You do not hold this permission", Tickable = true },
+        new("pages", "read") { Invalid = "The server refused this grant" },
+        new("pages", "edit") { Text = "2 grants" },
+    ];
+}

@@ -1,0 +1,26 @@
+<FlButton Danger command="show-modal" commandfor="delete">Delete project…</FlButton>
+
+<FlDialog id="delete" Alert Size="FlSize.Small" Title="Delete this project?"
+          Description="Quarterly report and its 24 files are deleted for every member. This cannot be undone."
+          @bind-Open="_open">
+    <Footer>
+        <FlButton autofocus command="close" commandfor="delete">Cancel</FlButton>
+        <form method="post" @formname="delete-project" @onsubmit="Delete">
+            <AntiforgeryToken />
+            <FlButton Variant="FlButtonVariant.Primary" Danger Type="FlButtonType.Submit">Delete project</FlButton>
+        </form>
+    </Footer>
+</FlDialog>
+<p role="status">Project @(_deleted ? "deleted" : "kept")</p>
+
+@code {
+    private bool _open;
+    private bool _deleted;
+
+    // Only the form calls this. In an interactive mode the same render closes the dialog.
+    private void Delete()
+    {
+        _deleted = true;
+        _open = false;
+    }
+}

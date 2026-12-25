@@ -1,0 +1,14 @@
+<FlSortableList id="columns" Label="Order of the columns" @bind-Items="_columns"
+                ItemId="column => column.Key" ItemLabel="column => column.Title" OnReorder="Moved" />
+<p>Last move: @_last</p>
+
+@code {
+    private IReadOnlyList<Column> _columns =
+        [new("project", "Project"), new("status", "Status"), new("owner", "Owner"), new("budget", "Budget")];
+    private string _last = "none";
+
+    // Once for each move that is done: the item, the index it had and the index it has now.
+    private void Moved(FlSortableMove move) => _last = $"{move.ItemId} from {move.OldIndex} to {move.NewIndex}";
+
+    private sealed record Column(string Key, string Title);
+}

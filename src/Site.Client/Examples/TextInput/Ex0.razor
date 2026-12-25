@@ -1,0 +1,11 @@
+<FlTextInput @bind-Value="query" Icon="FlIcons.Search" placeholder="Search" aria-label="Search" />
+<FlTextInput @bind-Value="site" Prefix="https://" aria-label="Web address" />
+<FlTextInput @bind-Value="title" Clearable aria-label="Title" />
+<FlTextInput @bind-Value="password" Type="FlTextInputType.Password" aria-label="Password" />
+
+@code {
+    private string? query;
+    private string? site = "example.com";
+    private string? title = "Quarterly report";
+    private string? password = "correct horse battery";
+}
